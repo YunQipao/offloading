@@ -1,0 +1,18 @@
+{
+  "panel": "shift",
+  "cases": 512,
+  "rows": 3072,
+  "workers": 5,
+  "inputs": 384000,
+  "sha256": "a6224461e8fd073da3769801900adad0cb5c3fdf03b25bda5a6ee32a412ed686",
+  "sources": {
+    "protocol.json": "185a83e64b9e2ca2657c1139488027cf9b913da8aaba7c27d70c82cb410b507d",
+    "src/build.py": "75f2d6e4e31f929a8e25bd13f3147adf3381b5b804ff4bec67ff790384747bd2",
+    "src/run.py": "d3f17ce8440c511f699d19e74936b8c84df95459f125b3d536200e7bf2570063",
+    "bin/bench": "ee79b4c6dafc27c6d2c90939fd7b72e58a91b30320a3c64c788f4500707c3258",
+    "bin/policy.hpp": "fb998f8b268e93f08bc3cabdcb62f634921c4af789bcb78ebde72af263ac83e4",
+    "src/api.hpp": "4f385c7ef57b9ff39b06f3f413f467c0431390e5f8d841e1e440a3ac50658070",
+    "src/policy.hpp": "13dc1003cba7f1b555c8aa51791a44bc8b6fd76740579758370d9bd1fd2ef8c1",
+    "src/bench.cpp": "16e98e27b7abae892eaa2e847edb289999bce740289e1cb815255a0715b7de03"
+  }
+}

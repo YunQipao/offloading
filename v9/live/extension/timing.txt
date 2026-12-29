@@ -1,0 +1,14 @@
+2026-12-29T21:32:49+00:00
+usage_usec 662597262820
+user_usec 569054629141
+system_usec 93542633678
+nr_periods 4081682
+nr_throttled 20886
+throttled_usec 31451631081
+2026-12-29T21:34:00+00:00
+usage_usec 663067328182
+user_usec 569496132361
+system_usec 93571195821
+nr_periods 4082396
+nr_throttled 20886
+throttled_usec 31451631081

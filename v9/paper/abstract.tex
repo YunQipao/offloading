@@ -1,0 +1,21 @@
+Reusing an edge computation can save processor time yet delay an
+application when several indispensable outputs compete for the same
+receive interface. We study deadline delivery of complete jobs when
+uploads, remote cache reads, recomputations, and cache refreshes
+share transmit and receive resources. Our online scheduler reserves
+both endpoints of each transfer, checks a fractional capacity
+condition, and rolls back tentative work for a job that misses its
+deadline. Adaptive replay (AR) selectively explores shared producers,
+port-aware block placement, and changes to the job order. It
+retains the direct schedule as an incumbent on the same state.
+Across 30 paired seeds and 12 simulated conditions, AR raises
+on-time delivery from 94.520\% to 95.001\% at 1.36 times the planning
+cost per arrival. The gain is 2.16 percentage points for synchronized
+batches at 10\,Mbps but approaches zero at 100\,Mbps. An independent
+experiment finds that a shorter policy using local retries improves
+on direct scheduling by 0.39 points while reducing planning time by
+51\%. In paced TCP experiments with actual compression, admission
+raises on-time delivery under AR by 7.98 percentage points across
+four conditions. AR trails direct by 0.80 points with a paired
+95\% interval of $[-3.15,1.80]$. The clearest measured benefit
+comes from releasing capacity before dispatch under overload.

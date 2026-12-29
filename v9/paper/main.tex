@@ -1,0 +1,44 @@
+% Anonymous technical manuscript. Build instructions are in README.md.
+\RequirePackage[T1]{fontenc}
+\documentclass[journal,compsoc]{IEEEtran}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow,tabularx,graphicx,xcolor}
+\usepackage{algpseudocode}
+\usepackage[nocompress]{cite}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={},pdftitle={Meeting Whole-Job Deadlines at the Edge with Computation Reuse and Shared Links}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\hyphenation{off-load-ing re-com-pu-ta-tion sched-ul-ing}
+\begin{document}
+\title{Meeting Whole-Job Deadlines at the Edge with Computation Reuse and Shared Links}
+\author{Anonymous Authors}
+\markboth{Anonymous manuscript for review}{Meeting Whole-Job Deadlines at the Edge}
+\IEEEtitleabstractindextext{%
+\begin{abstract}
+\input{abstract}
+\end{abstract}
+\begin{IEEEkeywords}
+Mobile edge computing, computation reuse, admission control, task offloading, deadline scheduling.
+\end{IEEEkeywords}}
+\maketitle
+\IEEEdisplaynontitleabstractindextext
+\IEEEpeerreviewmaketitle
+
+\input{introduction}
+\input{related}
+\input{method}
+\input{evaluation}
+\input{runtime}
+
+\IEEEtriggeratref{14}
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}

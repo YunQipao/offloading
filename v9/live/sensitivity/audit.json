@@ -1,0 +1,51 @@
+{
+  "estimate_and_deadline_checks": 4800,
+  "nominal_x10": [
+    10,
+    17
+  ],
+  "analysis_sha256": {
+    "sensitivity_stats.py": "f4420e9d7d400fa8c79e80317e8f56d00343592e73962cf8a7a90e371fe85683",
+    "intervals.py": "255a2ef4b88195d00b31483953c7e769cde12867634a540a461dd409caa3399f"
+  },
+  "seeds": 20,
+  "first": 31101,
+  "last": 31120,
+  "scenarios": 2,
+  "trials": 240,
+  "batches": 4800,
+  "job_positions": 38400,
+  "applied_checks": 113416,
+  "queries": 153600,
+  "rejected": 10046,
+  "opened": 46843,
+  "copies": 746,
+  "paid_hits": 44232,
+  "local_hits": 15668,
+  "merged": 22341,
+  "uploads": 8673,
+  "up_bytes": 568393728,
+  "down_bytes": 1018936108,
+  "bg_count": 22321,
+  "bg_bytes": 388557974,
+  "fg_direct_blocks": 5838,
+  "peak_store_bytes": 95996,
+  "direct_hold_us": 1563324,
+  "mean_cpu_us": 5071.384615384615,
+  "mean_query_us": 89.86538461538461,
+  "median_result_bytes": 18238.5,
+  "actual_query_us": 149.07732552734376,
+  "actual_compress_us": 9279.536724654698,
+  "min_deadline_us": 33129,
+  "median_deadline_us": 42321.0,
+  "max_deadline_us": 56335,
+  "raw_sha256": {
+    "calibration.csv": "9e7a005150466288aee240abf230e331cc5d853bc51fc981ca8de269087f842a",
+    "requests.csv": "81e26674d3674fe5db22a98d29f80a0e0291ad1af9937b87f3b14ac6f6993476",
+    "batches.csv": "1bfeba7d28a26779bdc2e3d38b616ac402a62276177a08214619c06c751f1332",
+    "trials.csv": "cc0ad1226df651444c5fdd09d9e1f513e57c80b1c31852c893164844f87b32b4",
+    "inputs.sha256": "c19b8433b25a044545fe5fb361f754fa1c59a6e3318ac3d9c35d7dadb84b7d50",
+    "timing.txt": "fc55306c6139b452a4c2d2c45354bb70c7eafa73b0df10f5b82bd79ac7de2e94",
+    "environment.txt": "8f1183cc1ee67f54d1199248ec332b9d7d1944c58bfbb6256a5d4bb2e54cb979"
+  }
+}

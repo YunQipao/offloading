@@ -1,0 +1,322 @@
+\section{System Model and Objective}\label{sec:model}
+
+\subsection{Jobs, versions, and information}
+A station can serve both as a client gateway and as a worker. Let
+$\mathcal V$ denote the $N$ stations. Job $j$ enters at station $d_j$
+at time $a_j$ with absolute deadline $D_j$ and required block set
+$\mathcal B_j$. Each block $b$ specifies an input of $i_b$ bytes,
+an output of $o_b$ bytes, work $c_b$, and a version key $k_b$. A key
+identifies a deterministic computation, including its arguments and
+software version. Different versions cannot substitute for each other.
+Within a job we collapse identical requirements. The arrival process
+can correlate key popularity, batch size and destination. The controller
+does not know subsequent arrivals.
+
+We consider jobs whose blocks can run in parallel and join at a common
+destination. Let $F_{jb}$ denote the delivery time of a block and
+$C_j=\max_{b\in\mathcal B_j} F_{jb}$. A rejected job has $C_j=\infty$.
+For offered jobs $\mathcal J$, we seek a causal policy $\pi$ maximizing
+\begin{equation}\label{eq:obj}
+ H(\pi)=\frac{1}{|\mathcal J|}\sum_{j\in\mathcal J}
+               \mathbf 1\{C_j\le D_j\}.
+\end{equation}
+This objective gives one vote to a completed job. It gives no partial
+credit to a response missing a single block. We report service work,
+bytes, rejection rates, and planning time separately. A network that
+requires every late job to complete needs a different admission rule.
+We evaluate that restriction explicitly.
+
+\subsection{Three calendars per station}
+Station $v$ has a serial CPU with processing time $p_{bv}$ for block
+$b$, a transmit interface $T_v$ and a receive interface $R_v$.
+Each resource has a calendar of disjoint half-open intervals.
+A transfer from $u$ to $v$ takes the same interval on $T_u$ and
+$R_v$, allowing concurrent communication in the opposite direction.
+At rate $B$ bits/s its serialization time is $w(s)=8s/B$ for $s$
+bytes. A one-way propagation delay $\ell$ follows serialization.
+We round service times up to integer microseconds. No resource is
+held for propagation.
+
+Let $G(\mathcal R,t,p)$ be the earliest time at least $t$ at which
+all calendars in $\mathcal R$ have a common gap of length $p$.
+The arrival of a message released at $t$ is
+\begin{equation}\label{eq:wire}
+ A_{uv}(t,s)=G(\{T_u,R_v\},t,w(s))+w(s)+\ell .
+\end{equation}
+Use $A_{uv}(t,s)=t$ for $u=v$ or $s=0$. For a new computation
+at $v$ requested by $d=d_j$, the tentative schedule uses
+\begin{align}
+ t_i &= A_{dv}(t,i_b),\qquad
+ t_c=G(\{\mathrm{CPU}_v\},t_i,p_{bv})+p_{bv},\\
+ F_{jb} &= A_{vd}(t_c,o_b).
+\end{align}
+Only the winning route adds intervals, in input, compute, and return
+order. A stored result skips the first two operations. A pending
+computation replaces $t_c$ by its committed completion time.
+Each remote consumer pays for its own return, even if it shares
+the computation. The model assumes point-to-point transfers and
+provides no multicast discount.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.98\columnwidth]{figures/calendars.pdf}
+\caption{Both transmitter and receiver must fit the same interval.
+Solid green and dashed red mark alternative bookings.}
+\label{fig:calendar}
+\end{figure}
+As Fig.~\ref{fig:calendar} illustrates, an early reservation may leave usable space before its start.
+For example, a transfer reserved for $[8,12)$ on two interfaces
+does not prevent a new four-unit transfer at time 2 if both
+interfaces are idle until 8. A scheduler retaining only the last
+finish time would postpone it until 12. Our baseline and AR both
+search these gaps unless the experiment explicitly disables insertion.
+
+\subsection{Charging for reuse}
+Incoming requests may pay a local CPU cost to acquire the holder
+mask of a version. An unqueried block has an empty mask. A local hit
+has no remaining service cost after lookup. Remote cache reads
+compete with both uploads and other responses. If a remote read is
+slow, the scheduler can execute the block. In-flight computations
+are known through controller reservations. For each key at most two
+concurrent executions are allowed. The sum $E$ of extra work obeys
+\begin{equation}\label{eq:budget}
+ E \le \eta I,\qquad I=\sum_{j\text{ offered so far}}\sum_{b\in\mathcal B_j}c_b .
+\end{equation}
+We charge each repeat execution while another is pending as extra
+work. Computation that bypasses a cache entry with no active producer
+counts as base work. Here $\eta=0.2$. In live execution we enforce this allowance
+within each batch separately. Jobs offered together enter the
+denominator together, including subsequent rejections. Thus this
+budget controls replication relative to demand and does not cap
+overall CPU service. All CPU operations still require a feasible
+calendar interval.
+
+The simulation starts with empty caches. A destination may insert
+a delivered block on the second or a later observed use. A bounded
+secondary process considers absent keys with previous-frame history,
+ranks them by recent references per byte, and fetches at most one
+eligible item per station and frame. The source must possess the
+version. The update occupies both ports and becomes visible after
+arrival. The scheduler enforces per-station space, write and
+expiration limits. The testbed implements the same two timescales
+with workload-specific parameters and measured queues.
+
+\section{Selective Scheduling and Admission}\label{sec:algorithm}
+
+\subsection{A capacity test before tentative placement}
+Fix a decision time $t$ after lookup and an existing calendar.
+For one job with input station $d$, let $U$ and $V$ be the unoccupied
+durations on the local CPU and receive port in $[t,D_j)$.
+Exclude local hits, pending keys, and keys shared within this
+batch to give them the most optimistic service. Call the remaining
+set $\mathcal K$. For $b\in\mathcal K$, write $p_b=p_{bd}$ and
+$r_b=w(o_b)$. A block either consumes $p_b$ of local service or
+requires at least $r_b$ of reception. Ignore all uploading, remote
+CPU work, propagation, and fragmentation. Even this relaxation must
+admit a solution
+\begin{equation}\label{eq:relax}
+ \sum_b p_b x_b\le U,\quad
+ \sum_b r_b(1-x_b)\le V,\quad 0\le x_b\le1 ,
+\end{equation}
+where sums range over $\mathcal K$. A block for which $p_b>U$ and
+$r_b>V$ can also be rejected by integrality.
+
+\begin{proposition}\label{prop:cert}
+If the maximum avoided receive time in the fractional knapsack
+with weights $p_b$, values $r_b$, and capacity $U$ is below
+$\sum_b r_b-V$, the job cannot meet its deadline with the given
+reservations and lookup information.
+\end{proposition}
+\begin{proof}
+Any feasible schedule induces a binary choice for each remaining
+block by marking local executions. The two independent serial
+resources give the two inequalities of~\eqref{eq:relax}.
+Relaxing these marks to fractions can only enlarge the set.
+Moving local service from a smaller to a larger $r_b/p_b$ until
+one variable hits its bound never decreases avoided traffic.
+The optimum therefore fills capacity in nonincreasing ratio order
+and uses at most one fractional block. If that optimum is insufficient,
+the induced binary choice is impossible.
+\end{proof}
+
+This $O(|\mathcal K|\log|\mathcal K|)$ test is deliberately
+one-sided. Passing it gives no guarantee of compatible gaps at
+both endpoints. A job that fails given an earlier tentative
+reservation may succeed under another order. The certificate is
+recomputed for each replay.
+
+\subsection{Whole-job admission and direct scheduling}
+A trial starts with the post-lookup calendars. It journals every
+new interval, provider and resource charge for the current job.
+If the certificate fails, it skips the job. Otherwise it constructs
+routes until all required outputs fit or one misses its deadline.
+In the latter case it undoes only this job's additions. It retains
+query costs and reservations of earlier admitted jobs. When the
+admission switch is disabled the trial completes late work as well.
+We distinguish a certificate of infeasibility from a failed
+heuristic attempt. Both lead to a rejection in that trial, but the
+second can be reversed by changing the routing decisions.
+
+The direct policy tries arrival order, earliest deadline first
+(EDF), shortest local work first, and least slack first. Slack here
+is deadline minus full local service time, since the decision time is
+common. The first order preserves input block order and the others
+process heavier blocks first. Each block uses its earliest predicted
+delivery option. If a pending key would miss the deadline, the
+scheduler attempts one alternative execution that can finish and
+return in time, subject to~\eqref{eq:budget}. The controller compares
+the four complete batch plans lexicographically by more on-time jobs,
+less extra work, smaller sum of delivery delays from $t$, fewer
+transferred bytes, then less base work. All policies compared in
+the main experiment use this score for their available trials.
+
+\begin{figure}[t]
+\small
+\begin{algorithmic}[1]
+\Require Released jobs $J$, post-lookup state $S$, time $t$
+\State $P\gets$ best of four direct trials from $S$
+\State $m\gets |J|-H_P$ \Comment{$H_P$ counts on-time jobs}
+\If{$m>0$ and (late wait or ($m\ge2$ and shared key))}
+   \State Test two shared-key orders from $S$ and update $P$
+\EndIf
+\If{$H_P<|J|$}
+   \State Test two ratio orders and one cost order from $S$
+   \State Keep the best of these and $P$
+\EndIf
+\If{$|J|\ge3$ and the winner has a failed route}
+   \State Move its least-work rejection to the front
+   \State Test that cost order from $S$ and keep the better plan
+\EndIf
+\State Commit the chosen intervals and the admitted jobs
+\end{algorithmic}
+\caption{Adaptive replay. All comparisons share the same lookup
+state. A failed route refers to a tentative placement that required
+rollback. Each trial also applies the capacity test.}
+\label{fig:ar}
+\end{figure}
+
+\subsection{Adaptive replay}
+Algorithmic steps are shown in Fig.~\ref{fig:ar}. We use the direct
+winner to identify three kinds of conflict.
+
+\emph{Shared producer.} A late wait for an existing computation,
+or at least two missed jobs and a repeated key, activates two
+additional schedules. They use EDF or ascending residual work
+(local work excluding local hits). Within a job, high-multiplicity
+keys come first. For a fresh shared key with no available cache,
+we score an on-time producer by $(2t_c+F_{jb})/3$. Earlier production
+can help other receivers. For a repeated key served remotely,
+the trial can consider a timely duplicate even when waiting is
+feasible. All actual transfers and replicas are billed. The test
+uses all repeated keys in the batch and can therefore overestimate
+the benefit of a replay.
+
+\emph{Port pressure.} If misses remain, we use the ratio order
+from Proposition~\ref{prop:cert} as a placement heuristic. In two
+trials the job order is EDF or ascending residual work. A local route
+is favored for a high-ratio block when local service fits the
+remaining capacity and the route is timely. A third trial applies
+the Moore--Hodgson removal rule~\cite{moore1968,vehicular2025}
+to a local-only surrogate at each destination. It postpones displaced
+jobs and still tests their true routes. For a feasible route it
+uses one quarter of predicted elapsed time plus serialized traffic
+time and one third of compute time, with the score capped by
+the remaining slack. These coefficients are engineering choices.
+The single-machine optimality guarantee does not extend to this
+surrogate.
+
+\emph{A blocked whole job.} With at least three jobs and a tentative
+route failure in the current winner, AR promotes the rejected job
+with the least residual work and replays the resulting order once.
+This can displace other jobs. The complete-plan score accounts
+for both rescues and losses.
+
+\subsection{An economical alternative to group search}
+Our secondary experiments test a different use of the same capacity
+test. When a job misses, we can rewind only that job and try
+different local/remote splits before proceeding. One retry reads
+blocks in ratio order. After removing the current block from the
+remaining receive demand $R$, favor local processing if its
+duration fits $U$ and either $U-p_b\ge V-R$ or $R\ge V$. Otherwise bias selection toward
+a timely remote candidate. Other retries use multiplicity or
+local priority. Each attempt undergoes the same exact reservation
+checks. This avoids replaying a complete batch just to recover
+one job.
+
+The short version, \emph{Pair}, runs EDF first. On any miss it tries
+residual-work order with these retries, then EDF with a local-first
+variant if needed. It stops once all jobs are timely. It can
+therefore use up to three complete schedules, including the first.
+A longer cascade can add the other direct orders, conditional
+group trials, and promotion. We introduced these variants after
+the primary comparison. Their evaluations use fresh seeds.
+
+\section{Analysis}\label{sec:analysis}
+
+\begin{proposition}
+For fixed paid information, initial calendars and predicted service
+times, AR admits at least as many timely jobs as the direct policy.
+Its committed schedule respects the CPU and port calendars and
+the cumulative replication constraint.
+\end{proposition}
+\begin{proof}
+The initial incumbent is the direct winner. Every replacement has
+lexicographically no worse score, whose first element is the
+negative number of on-time jobs. For each transfer, advance the
+candidate start to the next free span on the sender, then on the
+receiver. If the second check moves it, start again. Each move
+passes a conflicting interval that makes every skipped start
+infeasible. The procedure terminates at the earliest joint gap
+because the calendars are finite. Reserving the same interval on
+both ports preserves nonoverlap. Each computed output is scheduled
+after its input and CPU work. A rollback deletes only newly created
+entries. Induction over serial job admissions preserves feasibility.
+Finally, the added work of each replica is tested against the
+available budget and only one final state is committed.
+\end{proof}
+
+This property is local to one state. For example, a decision that
+saves a job by occupying an idle CPU for a duration $\Delta$ can
+block two later local jobs released at $\Delta/2$, each requiring
+$\Delta/5$ and due at $\Delta$. Remote transmission may be too
+slow to help. Future information, evolving caches, and planning
+time thus preclude an inference of long-run dominance.
+
+\begin{proposition}
+With a variable number of stations, maximizing the offline
+on-time count is strongly NP-hard even without reusable blocks.
+\end{proposition}
+\begin{proof}
+Reduce from 3-PARTITION~\cite{garey1979}. For $3m$ integers $a_i$ with sum $mB$
+and $B/4<a_i<B/2$, give $m$ identical stations one independent
+job per integer, all released together. Choose zero upload, a
+one-unit remote return and one unit of propagation. Each job
+requires $K a_i$ units of CPU time, where $K=3m+2$. The common
+deadline is $KB+3m+1$. A valid partition finishes computation
+by $KB$ and leaves enough time for all returns, even serialized
+at a common receiver. Conversely, if all jobs finish, each
+station processes at most $KB$ units since service times are
+multiples of $K$. Equality holds at every station by the total
+demand, forcing triples. A zero-size cache and no lookup are
+permissible in this restricted offline instance.
+\end{proof}
+
+\subsection{Computational cost}
+Let $n$ be the number of jobs, $b$ the total block references,
+$h$ the pending key count, and $L$ the maximum number of occupied
+intervals in any one calendar during a replay. The present sorted
+vectors use $O(L)$ time for insertion or removal. A two-port
+query advances past at most $2L$ conflicts, rescanning calendars
+in the current implementation. A conservative bound is $O((L+1)^2)$
+per route. With at most $K=10$ full plans, total time is bounded by
+\begin{align}
+O\big(K[&N(L+1)+h+n^2+b\log(b+h+2)\nonumber\\
+       &+bN(L+1)^2]\big).
+\end{align}
+This includes copying state, the quadratic implementation of
+local postponement, and ranking keys. The calendars, key table,
+incumbent, and trial journals require $O(N(L+1)+h+b+n)$ memory
+within a decision. Cross-frame history and telemetry require
+additional storage. The replay cap limits the constant, with
+no asymptotic improvement over a fixed menu. The measured
+planning times below include these data structure costs.

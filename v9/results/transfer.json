@@ -1,0 +1,8 @@
+{
+  "../v8/src/dgma/actor.bin": "ac9f86273370a01337196df2f68e653e0d7fda7d3ed688045b19ab43396edf64",
+  "dgma/models/actor.bin": "3a7e1bcaae541f586e44bef8e098d14222204f818bb70c8a4806a3691f4dc905",
+  "src/transfer.py": "6349e5de056d4ad3d7d069e275b312c2e4db3526506a55972f84fb3a1f0dda82",
+  "bin/transfer/policy.hpp": "bf80d2189340c4170db291d6ed7287881be609f43dbb86c46dadc96e25334a1b",
+  "src/bench.cpp": "16e98e27b7abae892eaa2e847edb289999bce740289e1cb815255a0715b7de03",
+  "results/transfer.csv.gz": "c46aec65f0a015a32e9d7f2d116fcf43abca9413d2c6eb1989a9ae3c9f8ac992"
+}

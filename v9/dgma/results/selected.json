@@ -1,0 +1,14 @@
+{
+  "seed": 50102,
+  "block": 864,
+  "raw_validation_utility": -4.9275104750511245,
+  "rule": "max raw validation utility, earliest block in each run, largest seed on ties",
+  "validation_seed": 71001,
+  "sha256": {
+    "actor.bin": "3a7e1bcaae541f586e44bef8e098d14222204f818bb70c8a4806a3691f4dc905",
+    "actor_50101.bin": "66039f7677f3da437e3ef5038092f51fe6fb1d6577eabe289faeea595d454348",
+    "actor_50103.bin": "fba5e35fecc9a6286f0fec285e2659aec7c042d74929ecb503387711fb74d1b4",
+    "initial.bin": "a193abe47fcf158b59ddcd02a58d67ef570b5bdf902a86d0103eecdf52392565"
+  },
+  "old_sha256": "ac9f86273370a01337196df2f68e653e0d7fda7d3ed688045b19ab43396edf64"
+}

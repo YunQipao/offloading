@@ -1,0 +1,21 @@
+{
+  "version": 9,
+  "platform": "one host, ten pinned worker processes, TCP loopback",
+  "official_first": 30781,
+  "seeds": 20,
+  "development_only": [30750,30751],
+  "batch_count": 20,
+  "jobs_per_batch": 8,
+  "blocks_per_job": 4,
+  "rates_mbps": [32,120],
+  "interval_us": [20000,30000],
+  "arms": ["none","direct","group","port","adaptive"],
+  "gate": [0,1],
+  "deadline_factors": [1.7,2.1,2.5],
+  "query_cutoff_us": 40000,
+  "capacity_and_period_write_limit_bytes": 96000,
+  "refresh_us": 120000,
+  "ttl_us": 240000,
+  "exploratory_extension": {"first": 30901,"seeds":20,"arms":["direct","quick","adaptive","pair"],"gate":[1],"interval_us":[20000]},
+  "seed_bootstrap": {"seed": 88051,"samples":10000,"interval":[0.025,0.975]}
+}

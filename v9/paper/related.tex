@@ -1,0 +1,66 @@
+\section{Related Work}\label{sec:related}
+
+\subsection{Computation reuse and replication}
+Amadeo et al.~\cite{amadeo2024} place reusable computations in a
+network to reduce input traffic subject to processing delay constraints.
+He et al.~\cite{he2024} optimize response time through collaborative
+caching and scheduling. Their subsequent preprint~\cite{he2026}
+separates frame-level cache updates from faster decisions on search,
+routing, and processing shares. Zhu et al.~\cite{zhu2026} exploit
+overlap across tasks through reusable task scheduling, age-sensitive
+result caching, and proactive computation. A stored result and a pending
+execution provide different options in our model. The former may be
+available immediately after a paid lookup. The latter still depends on
+an existing reservation, and each remote consumer needs a return path.
+
+Replication can trade computation for downlink performance
+\cite{li2020} or let a vehicular client use the first response among
+several workers~\cite{sun2021}. Dai et al.~\cite{dai2024} optimize
+heterogeneous replication for job outage probability under user and
+server constraints. In AR, the relevant event is a conflict in the
+currently reserved schedule. A second execution of one versioned block
+can benefit several waiting jobs. Its value depends on which of those
+jobs can also obtain their remaining outputs.
+
+\subsection{Scheduling with communication constraints}
+The heterogeneous earliest-finish-time (HEFT) algorithm ranks tasks
+and inserts them into processor schedules~\cite{heft2002}.
+Lou et al.~\cite{lou2024} incorporate startup delays and bandwidth
+constraints in dependent-task scheduling. Chen et al.~\cite{chen2026}
+use a dependency graph and collaborative reinforcement learning for
+offloading and resource allocation. Recent work on edge visual mapping
+couples data processing and compression with offloading and scheduling
+\cite{slam2025}. We consider a narrower dependency structure in which
+independent blocks join at a common destination. Exact matches between
+jobs introduce sharing across these structures.
+
+Zheng et al.~\cite{zheng2026} jointly select offloading destinations
+and service order to minimize total completion time when computation
+and reception can overlap. Zhang et al.~\cite{zhang2026} optimize
+placement and routing of data and results using congestion-dependent
+costs. We use these two observations when scheduling each remote transfer.
+It must fit a common gap in the calendars of its sending and receiving
+ports. Its effect on the job depends on which block arrives last.
+
+\subsection{Admission and timely service}
+For a single machine and a common release time, the Moore--Hodgson
+algorithm minimizes the number of late jobs~\cite{moore1968}. Gao
+et al.~\cite{vehicular2025} integrate it into online vehicular
+offloading with server information acquired over time. Nguyen
+et al.~\cite{nguyen2024} study rapid online acceptance for
+deadline-constrained offloading. We use Moore--Hodgson as an ordering
+rule on a local processing surrogate. Its single-machine optimality
+does not extend to the coupled placement decisions here.
+
+Deadline-aware caching and offloading have also been studied in
+multi-tier systems~\cite{ahmad2026}. Dong et al.~\cite{dong2025}
+analyze delay violations in transmission and computation queues and
+use that analysis to guide resource allocation. In serving systems,
+Galileo uses bounds on tail latency to inform controller decisions
+\cite{galileo2026}, while JITServe optimizes goodput with uncertain
+request sizes and dependencies~\cite{jitserve2026}. Our setting uses
+estimated block costs at dispatch, treats every offered job equally,
+and retains every rejected job in the denominator. The main comparison
+asks how many additional complete jobs a bounded search can deliver
+after the competing policy already has access to the same admission
+test, cache information, and recomputation budget.

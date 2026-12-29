@@ -1,0 +1,9 @@
+{
+  "gain_pp": 0.48099922839506065,
+  "lower": 0.4385609567901222,
+  "upper": 0.5194854359567889,
+  "per_job_cost_ratio": 1.3625575317727172,
+  "per_batch_cost_ratio": 1.5863786154900765,
+  "pass_gain": false,
+  "pass_cost": true
+}

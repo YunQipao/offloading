@@ -1,0 +1,11 @@
+{
+  "primary":"adaptive", "exploratory":"joint", "competitor":"direct",
+  "seed_range":[36000,36030],"train_or_debug":[101,102,103,35000,35001],
+  "rates":[2,6,0,-4],"mbps":[10,25,100],
+  "share":60,"input":50,"tier":0,"frames":16,
+  "arms":"direct adaptive group port switch none edf edf0 spt lax lpt moore fit fit2 repair joint all direct_tail adaptive_tail",
+  "paired_unit":"seed, equal mean of 12 cells; each treatment has the same eligibility for whole-job rollback",
+  "primary_test":"adaptive minus direct, two-sided 95% percentile interval. Practical target at least 0.5 pp and mean planning cost no more than 1.5 times direct. A positive lower bound alone does not establish this target.",
+  "bootstrap_seed":21187, "draws":10000,
+  "other":"All extensions and stress comparisons are exploratory. No pooling live and simulated trials. Count rejected jobs as misses. All-controller work billed separately."
+}

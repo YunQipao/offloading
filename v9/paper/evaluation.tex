@@ -1,0 +1,294 @@
+\section{Experimental Design}\label{sec:experiments}
+
+We ask four questions. How much does selective replay add to
+a scheduler that already recomputes? What changes when both ports
+are contested or jobs can be rejected? Can a simpler local repair
+substitute for repeated batch planning? Do predicted improvements
+persist when computation, transfer and cache service run in real time?
+
+\subsection{Arrival traces and resource accounting}
+The main experiment uses 30 paired seeds (36000--36029), four arrival
+patterns and three symmetric port rates (10, 25, 100\,Mbps).
+Each replay starts cold, warms up for 12\,s and scores arrivals
+during the next 96\,s. A tick lasts 400\,ms. Light and heavy traces
+offer 2 and 6 jobs per tick. A burst cycle offers $(12,2,2,2,2)$
+jobs and a synchronized cycle offers $(20,0,0,0,0)$. Both cycles
+average 10 jobs/s. Keeping their mean equal separates concentration
+from volume. The 360 streams contain 345,600 scored jobs per policy.
+
+Ten stations have service times corresponding to approximately
+3--7.5\,GHz, with fixed speed ratios within a seed. A job requests
+6--10 distinct blocks, each requiring 200--600 million cycles
+(Mcycles), 50\,kB of input and 140--260\,kB of output. One-way
+propagation takes 15\,ms. Two independent indices in
+$\{0,\ldots,4\}$ sum to the destination, so the middle stations
+receive more work. The tenth station only acts as a helper.
+Each of five classes has 25 skewed keys. We draw rank
+$\lfloor26^U\rfloor-1$ for uniform $U$ on $[0,1)$, resampling
+duplicates within each job. The rank-to-key rotation advances by
+three every 24\,s. A block uses the shared version with probability
+0.6 and otherwise receives a fresh key. Its deadline multiplier at
+the job level is drawn uniformly from $\{1.1,1.5,1.9\}$ and applied
+to the job's local serial service. These are synthetic service
+objectives. Repeated keys become possible through this model and
+are not evidence of repetition in production applications.
+
+Each directory lookup costs 5 Mcycles on the requesting CPU.
+A lookup must fit by the earlier of 40\,ms and the deadline.
+Its snapshot can use objects whose remaining lifetime covers
+that window. The batch waits for the last scheduled lookup.
+Every station has 3.6\,MB of storage, an equal write allowance
+per 6\,s frame and a 24\,s lifetime. Background fills are limited
+to 288\,kB per station per frame, and both port reservations must
+fit within the first 120\,ms of the frame. The source and bytes
+are fixed when the object is issued. A station records completed
+requests, including late completions under compulsory service.
+
+\subsection{Baselines and inference}
+All policies in the main panel see the same input and pay the
+same unit costs. Their actual queues, cache states and numbers of
+lookups can diverge. We compare the four-order direct policy with
+EDF, shortest and longest residual-work orders (SPT and LPT), least
+slack, a Moore--Hodgson surrogate, and counterparts without
+recomputation. EDF uses earliest delivery including queueing and
+both network legs. Group always adds two shared-key trials.
+Port always adds three port-aware trials. All runs both sets
+unconditionally. Joint replaces the port branch by two job-repair
+trials and retains selective grouping and promotion. Fit-2 tries
+a residual-work repair order, adding EDF with local priority only
+if needed. Further experiments separate the effects of stopping
+early and changing the trial menu.
+
+Our primary estimand is the difference in on-time percentage
+between AR and direct. Each seed first averages its 12 paired
+conditions equally. We resample the resulting 30 differences
+10,000 times with replacement and report a percentile 95\% interval.
+The protocol set practical targets of at least 0.5 percentage
+points (pp) in the mean and at most $1.5$ times mean planning
+time per arrival. Other contrasts are exploratory with pointwise
+intervals. We retain all rejected jobs in the denominator. A reported
+delay percentile averages the within-stream percentiles among
+delivered jobs, including late jobs if served. Comparing percentiles
+alone can therefore favor rejection. Resource costs include warm-up
+and are divided by all offered jobs. Planning time includes
+calendar copies, ordering and candidate selection. It excludes
+directory execution and event simulation. We used Linux, GCC 13.3
+with optimization level 3, and a Xeon Platinum 8358 server.
+
+\section{Simulation Results}\label{sec:results}
+\begin{table}[t]
+\centering
+\caption{Primary panel. Costs per offered job include lookup and
+recomputation (MC), both directions and refreshes (kB), and
+planner wall time ($\mu$s). Rows are policies, including ablations.}
+\label{tab:main}
+\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Policy & On time (\%) & MC & kB & $\mu$s\\
+\midrule
+LPT & 86.141 & 1892 & 757 & 7.01\\
+Moore--Hodgson & 92.079 & 1954 & 774 & 7.31\\
+SPT & 92.682 & 1966 & 781 & 7.38\\
+Least slack & 93.759 & 2009 & 798 & 7.40\\
+EDF, no copy & 93.838 & 2000 & 795 & 7.47\\
+EDF & 94.237 & 2011 & 798 & 7.39\\
+Four orders, no copy & 94.175 & 1996 & 791 & 24.27\\
+Direct & 94.520 & 2006 & 793 & 24.30\\
+Group & 94.659 & 2012 & 794 & 42.15\\
+Port & 94.940 & 2028 & 774 & 39.05\\
+All & 94.990 & 2029 & 775 & 56.97\\
+\textbf{AR} & \textbf{95.001} & 2028 & 779 & 33.11\\
+Fit-2 & 94.784 & 2057 & 742 & 10.48\\
+Joint & 95.061 & 2027 & 783 & 32.86\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{How much does replay contribute?}
+Table~\ref{tab:main} lists the main comparisons. AR gains 0.481 pp
+over direct, with a paired interval of $[0.439,0.519]$. Its point
+estimate falls short of our practical target. The interval includes
+0.5 pp, so the experiment does not establish that the underlying
+gain is below that threshold either. AR raises modeled CPU demand
+by 1.10\%, reduces bytes by 1.86\%, and increases mean delivered
+P95 by 3.70\%. Across matched job identities, it rescues 6,266
+jobs but loses 4,538 that direct delivered on time. The resulting
+net count weights streams by their job counts and differs from
+the equal-condition estimand.
+
+AR uses 36.3\% more time per arrival and 58.6\% more time per
+nonempty batch. These ratios differ because equal-weight streams
+have different batch sizes. AR averages 5.28 full trials per
+batch, down from nine with All. Its planning cost is 41.9\%
+lower than All, with a difference in on-time percentage of
+$+0.012$ pp ($[-0.012,0.034]$). All has no promotion step.
+The observation alone does not establish equality. In absolute
+counts, AR invoked grouping in 7,347 and port-aware replay in
+13,736 of 77,760 nonempty batches, including warm-up.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.98\columnwidth]{figures/contrast.pdf}
+\caption{Paired changes with pointwise 95\% intervals. Burst and
+batch have equal average arrival rates but different synchronization.}
+\label{fig:contrast}
+\end{figure}
+
+The largest effect occurs for synchronized arrivals at 10\,Mbps
+(Fig.~\ref{fig:contrast}). AR delivers 80.78\% on time compared
+with 78.62\% for direct, a gain of 2.16 pp $[1.99,2.33]$.
+Averaging over all arrival patterns gives gains of 0.944,
+0.497 and 0.003 pp as bandwidth rises. The mean gain from Group
+alone is 0.139 pp $[0.116,0.162]$, compared with 0.420 pp
+$[0.382,0.455]$ for Port. These are alternative augmentations of
+direct and their gains are not additive. The conditional group-only
+variant delivers 94.633\% at 27.98\,$\mu$s per job, compared
+with 94.659\% at 42.15\,$\mu$s for unconditional Group.
+The evidence favors
+correcting port contention before investing in additional
+shared-key searches.
+
+\subsection{Insertion, admission, and cache maintenance}
+An append-only calendar lowers AR to 92.260\% and direct to
+91.021\%. Insertion improves both algorithms by more than
+selective replay improves direct. It also admits more traffic.
+For example, AR transfers 779\,kB per arrival with insertion
+compared with 668\,kB with appending. It would be misleading to
+credit this difference solely to a choice of computation sites.
+
+We separately examine admission using 16 new seeds, 48 scored
+seconds per stream and a 25 jobs/s stress condition. At 10\,Mbps
+AR delivers 21.34\% under compulsory service and 64.13\% with
+admission, a gain of 42.79 pp $[41.33,44.27]$. It rejects
+35.87\% of offered jobs. The worst active station's mean success
+rate is 46.5\%, well below the system average. Direct also
+reaches 63.97\% with admission. The large difference arises mainly
+from permission to abandon work before dispatch. Admission can
+be inappropriate for jobs that retain value after their deadlines.
+
+With separate seeds and heavy or synchronized arrivals, AR
+achieves 92.48\% with two-timescale caching, 92.55\% with fast
+insertion alone and 89.10\% when caching and its lookup costs
+are disabled. The two-timescale version uses 1,943 Mcycles per
+arrival compared with 2,444 without caching. This experiment
+supports reuse but provides little incentive for unconditional
+background traffic. A further sweep at 10 and 100\,Mbps with
+unique versions gives 85.03\% for AR and 83.59\% for direct.
+Group and direct coincide in that case. The port-aware improvement
+does not require cross-job reuse. With common versions for every
+key in the same sweep, Group achieves 93.59\%, Port 93.52\% and
+direct 93.28\%. We therefore retain the shared-key branch as an
+option for concentrated demand.
+
+\subsection{Conditional optimum and timing}
+We use 2,000 small instances, each with two stations and four
+two-block jobs. Half permit repeated keys. At one decision epoch
+with no initial cache, an oracle enumerates ordered job subsets,
+both block orders and both execution sites, with the same earliest
+common gaps, replica limit and initial occupancy. A previously
+computed key at a chosen site is shared. The oracle can terminate
+on full rescue. Its optimum applies to this contiguous job-by-job
+construction, excluding arbitrary interleaving and deliberate
+idling. It delivers 5,209 of 8,000 offered jobs. Direct delivers
+5,030 and AR delivers 5,118. AR matches the conditional count
+in 1,910 instances. This check does not bound the gap to unrestricted
+multi-period optimization.
+
+For a separate timing panel with 12 seeds and six conditions,
+we serially measure the decision path and charge its duration
+back to a second run of each arrival stream. The deadline remains
+anchored to the original release. The controller starts a batch
+after both its arrival and the preceding decision, using the
+measured time series as exogenous costs. For AR, the mean batch
+P99 is 598\,$\mu$s. Charging the measured time changes 93.761\%
+to 93.775\%, while multiplying the cost by ten yields 93.570\%.
+Timing shifts may affect cache visibility and overlap. Direct
+moves from 93.215\% to 93.221\% and 93.184\%, respectively.
+This is a sensitivity study of delay injection.
+
+\subsection{Can simpler schedules replace group search?}
+\begin{figure}[t]
+\centering
+\includegraphics[width=.99\columnwidth]{figures/frontier.pdf}
+\caption{Exploratory comparison on a second seed set. The horizontal
+axis counts controller time, not CPU work of executed tasks. The
+vertical axis is expanded to show differences near saturation.}
+\label{fig:frontier}
+\end{figure}
+After observing the primary results we evaluated a new menu on
+30 independent seeds under the same 12 conditions.
+Quick tries the direct orders starting with EDF and stops once
+all jobs meet their deadlines. Pair adds only the job-local repair
+orders to its initial EDF trial. Local fit extends Pair with the
+remaining direct orders. Cascade can also use the shared-key
+branch and promotion. Rich permits up to four more repair orders
+when misses persist. Joint retains the original four-order
+incumbent before its repair phase.
+
+Figure~\ref{fig:frontier} illustrates the trade-off. Pair raises
+on-time delivery from 94.620\% for direct to 95.011\%, with a
+0.391 pp gain $[0.363,0.420]$ and a planning reduction from 24.27
+to 11.85\,$\mu$s. Relative to Quick it gains 0.455 pp
+$[0.433,0.476]$ while planning takes 3.25\% less time.
+Its delivered P95 increases by 5.20\% relative to direct and CPU
+work increases by 1.49\%. Rich delivers 95.157\% at
+27.57\,$\mu$s, a 0.537 pp gain over direct $[0.502,0.570]$.
+Rich is exploratory and cannot replace AR in the primary test.
+The small difference between Pair and the larger menus motivates
+testing the simpler schedule on real executions.
+
+\section{Learned Placement Diagnostics}\label{sec:learning}
+\begin{figure}[t]
+\centering
+\includegraphics[width=.99\columnwidth]{figures/training.pdf}
+\caption{Unsmoothed validation utility of the adapted DGMA placement
+policy for three independent initializations. Larger is better.
+The selected checkpoint is block 864 of seed 50102.}
+\label{fig:learning}
+\end{figure}
+
+We independently adapt the dependency-aware graph and multi-agent
+policy of Chen et al.~\cite{chen2026}. The graph encoder, distributed
+actors, centralized critics, prioritized replay and selective
+parameter sharing are retained. We distinguish the original
+time--energy utility from the deadline metric. For fork--join
+applications, the placement logits map blocks to stations and
+continuous allocation logits set nonpreemptive priority. This
+mapping loses the continuous sharing semantics of the original
+study. Energy is a communication and compute proxy.
+
+We extend each of three runs from 38,400 to 131,072 joint
+transitions, using 64-step trajectories, 8,177 updates per run
+and a shared A100. A run takes 454--467\,s. Model selection
+uses only validation utility. Figure~\ref{fig:learning} shows that
+the selected seed improves from $-8.031$ to $-4.928$, finishing
+at $-5.103$. Standard deviations over the final eight validation
+points are 0.646, 0.337 and 0.402. The trajectories remain sensitive
+to initialization and we cannot establish convergence.
+
+In 20 new seed groups of longer receiver-only simulations
+(417,600 scored jobs per policy), raw placement improves from
+13.51\% to 15.52\%, with a paired difference of 2.02 pp
+$[-0.77,4.81]$. Combining the new policy with an earliest-delivery
+residual gives 69.64\%, below the 71.07\% obtained by combining
+the same decoder with the corresponding untrained network.
+These receiver-only results are separate from Table~\ref{tab:main}.
+
+We also test whether learned preferences help when sharing the
+full bidirectional scheduler. For fresh uncached work without a
+pending producer, bias the score of a feasible execution at $v$
+by $-60(1+z_v)$ ms, where $z_v$ is the corresponding actor logit.
+All other direct rules, including checks of physical feasibility,
+remain unchanged. Over 20 separate seeds and four conditions the
+updated network yields 89.90\% against 90.13\% for direct and
+90.78\% for AR. It takes 104.3 versus 25.9\,$\mu$s for direct.
+This test isolates the transfer of placement preferences.
+
+Finally we test synthetic ten-node dependency graphs with 100
+mobile devices, nine stations, shared wireless access, and
+continuous CPU allocation. With placement frozen, learning a
+new resource split at 30\,GHz raises the fraction meeting the
+constructed deadlines from 0.225\% to 0.756\%. These extremely
+low rates indicate a severe transfer limitation. Neither diagnostic
+licenses a performance ranking of the original DGMA system.

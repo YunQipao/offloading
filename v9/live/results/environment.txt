@@ -1,0 +1,4 @@
+1000000 100000
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+model name	: Intel(R) Xeon(R) Platinum 8358 CPU @ 2.60GHz
+CPU affinity from core 0

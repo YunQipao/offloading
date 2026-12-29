@@ -1,0 +1,13 @@
+{
+  "conditions": 80,
+  "rows": 880,
+  "hashes_checked": 880,
+  "flag_checks": 880,
+  "policy_hashes": {
+    "v8": "ac9f86273370a01337196df2f68e653e0d7fda7d3ed688045b19ab43396edf64",
+    "zero": "d2f2b4de53ea7ce97fa8070f15172120d68b83c8178d28b1b5e99d1a907b74cd",
+    "initial": "a193abe47fcf158b59ddcd02a58d67ef570b5bdf902a86d0103eecdf52392565",
+    "v9": "3a7e1bcaae541f586e44bef8e098d14222204f818bb70c8a4806a3691f4dc905"
+  },
+  "bench8": "de896295dd691c24c0581d7229f324f60d4db917af72747aafc7750cb9f6f8ea"
+}
