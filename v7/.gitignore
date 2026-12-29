@@ -1,0 +1,5 @@
+/bin/
+/checks/
+/runs/
+/tmp/
+__pycache__/

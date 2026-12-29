@@ -1,6 +1,8 @@
 # TOP2 · 边缘计算卸载、结果复用与选择性补算
 
-**最新实验**　[v6 共享带宽、双时间尺度缓存与联合卸载](v6/README.md) · [实验结论与论文写作判断](v6/REPORT.md) · [复算表格](v6/results/tables)
+**最新实验**　[v7 两篇参考算法与联合卸载公平对比](v7/README.md) · [14 种方法结果](v7/REPORT.md) · [逐场景指标](v7/results/tables/scenarios.csv)
+
+**v6**　[v6 共享带宽、双时间尺度缓存与联合卸载](v6/README.md) · [实验结论与论文写作判断](v6/REPORT.md) · [复算表格](v6/results/tables)
 
 **v5**　[v5 缓存更新、资源保护与多日任务](v5/README.md) · [实验结论](v5/REPORT.md) · [复算结果](v5/results/tables)
 

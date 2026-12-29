@@ -1,0 +1,115 @@
+{
+  "methods": [
+    "local",
+    "merge",
+    "off",
+    "lru",
+    "fast",
+    "fixed",
+    "he",
+    "zhu_nopre",
+    "zhu",
+    "joint",
+    "switch",
+    "pace",
+    "he_direct",
+    "zhu_early"
+  ],
+  "primary": "pace",
+  "comparisons": [
+    "he",
+    "zhu"
+  ],
+  "metric": "fraction of whole tasks on time; arithmetic mean of within-seed scenario means",
+  "inference": {
+    "seed": 73001,
+    "bootstrap": 10000,
+    "holm_two_sided_sign": true
+  },
+  "suites": {
+    "Pilot": {
+      "range": [
+        9650,
+        9651
+      ],
+      "requests": {
+        "stream": 5760,
+        "burst": 4680,
+        "dense": 7056,
+        "batch": 5760,
+        "single": 46080,
+        "light": 1440
+      },
+      "mbps": [
+        5,
+        100
+      ],
+      "caps": [
+        3600
+      ],
+      "ttl": 24
+    },
+    "Main": {
+      "range": [
+        9600,
+        9630
+      ],
+      "requests": {
+        "stream": 5760,
+        "burst": 4680,
+        "dense": 7056,
+        "batch": 5760
+      },
+      "mbps": [
+        5,
+        10,
+        25,
+        100
+      ],
+      "caps": [
+        3600
+      ],
+      "ttl": 24
+    },
+    "Budget": {
+      "range": [
+        9600,
+        9630
+      ],
+      "requests": {
+        "stream": 5760,
+        "burst": 4680,
+        "batch": 5760
+      },
+      "mbps": [
+        10,
+        100
+      ],
+      "caps": [
+        288,
+        0
+      ],
+      "ttl": 24
+    },
+    "Transfer": {
+      "range": [
+        9800,
+        9830
+      ],
+      "requests": {
+        "single": 46080,
+        "batch": 5760,
+        "light": 1440
+      },
+      "mbps": [
+        10,
+        100,
+        1000
+      ],
+      "caps": [
+        3600
+      ],
+      "ttl": 120
+    }
+  }
+}
