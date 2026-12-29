@@ -1,0 +1,11 @@
+{
+    "input_sha256":"b79569a1231b0d6cb5f912e20f7c45d2e9e64ffb027e47734ea59bb5d001fc4c",
+    "range":[9500,9530],
+    "primary":["pace","switch"],
+    "mbps":[5,10,25,100],
+    "requests":{"stream":5760,"burst":4680,"dense":7056,"batch":5760,"mix":5760,"jitter":5760},
+    "methods":["off","joint","switch","pace","budget","pc_dual","pc_fast","pc_fixed","pc_lru"],
+    "equal_cap_comparisons":["budget","pc_fast","pc_fixed","pc_lru"],
+    "monitor":["on_pct","p95_ms","write_mb","wire_mb","us_job"],
+    "scope":"Post-Confirm stress test. Freeze after these 30 fresh seeds. Use paired differences by setting. Report regressions and ties. No post-hoc selection."
+}

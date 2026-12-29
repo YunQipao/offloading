@@ -1,0 +1,7 @@
+{
+ "Guard":{"app":"guard6","range":[9100,9130],"mbps":[5,10,25],"workloads":["burst","dense","stream","batch"],"primary":["v6","cpu"],"tradeoff":["v6","open"]},
+ "Joint":{"app":"joint","range":[9200,9230],"mbps":[5,10,25,100],"workloads":["burst","dense","stream","batch"],"primary":["joint","slow"],"controls":["fast","lru","fixed","off","open"],"capacity_kb":3600,"chunk_kb":32},
+ "SQL":{"dev":"v5 provisioned","test":"serverless, 500000 <= bytes < 25000000","capacities":[256,1024],"primary":["dual","lru2"]},
+ "CI":{"start":"2026-11-01","days":21,"workers":[4,10],"capacities":[64,256],"primary":["dual","fast"]},
+ "inference":{"paired_draws":10000,"random_state":6600,"confidence":0.95}
+}
