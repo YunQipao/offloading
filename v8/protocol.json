@@ -1,0 +1,16 @@
+{
+  "version":"8",
+  "main":"eco",
+  "original":"pace",
+  "unit":"whole-job on-time percent, seed-paired differences, scenarios weighted equally",
+  "confirmatory":"Main on-time vs pace and greedy. Two one-sided comparisons use lower 97.5% paired-bootstrap bounds. Noninferiority vs pace if lower bound > -0.5 pp. Tail guard: macro mean per-flow P95 must not increase more than 5%. CPU must decrease. All other analyses exploratory.",
+  "tolerance_pp":0.5, "max_tail_ratio":1.05, "bootstrap":10000, "bootstrap_seed":88051,
+  "development":[11590,11591,11592,11593,11594,11595,11596],
+  "main_seeds":[12100,12130],
+  "load":["stream","burst","batch","dense"], "mbps":[5,10,25,100],
+  "cpu_percent_of_original":[65,85,100,120],
+  "main_arms":"pace eco switch fast merge off none edf greedy amadeo he he_direct zhu zhu_early dgma dgplus",
+  "external":"Original objectives and action spaces differ. dgplus, he_direct, zhu_early are sensitivity tests.",
+  "schedule":"All intervals below use integer microseconds. Post-warmup 576s. Labels/configs for secondary panels and held-out seeds in src/launch8.py.",
+  "real":"Separate ten-worker cold front-end test, seeds 29731..29760, two bandwidths and two reuse profiles. Wall-clock deadline includes decisions. No timing jobs concurrent with production live runs."
+}

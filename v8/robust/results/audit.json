@@ -1,0 +1,40 @@
+{
+  "flows": 180,
+  "rows": 4500,
+  "matched_reference_rows": 900,
+  "matched_hashes": 4500,
+  "settings": {
+    "reference": [
+      0,
+      0
+    ],
+    "upload": [
+      50,
+      0
+    ],
+    "sender": [
+      0,
+      1
+    ],
+    "both": [
+      50,
+      1
+    ],
+    "large": [
+      200,
+      1
+    ]
+  },
+  "methods": [
+    "eco",
+    "pace",
+    "greedy",
+    "none",
+    "edf"
+  ],
+  "seeds_inclusive": [
+    12100,
+    12129
+  ],
+  "flag_checks": 4500
+}

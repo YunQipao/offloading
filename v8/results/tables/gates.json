@@ -1,0 +1,8 @@
+{
+  "pace_lower_pp": -0.12063354797381215,
+  "greedy_lower_pp": 0.04293985172193643,
+  "pace_noninferior": true,
+  "beats_greedy": true,
+  "tail_ok": true,
+  "cpu_decreases": true
+}

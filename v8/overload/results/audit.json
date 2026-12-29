@@ -1,0 +1,12 @@
+{
+  "cases": 128,
+  "arms": 768,
+  "station_rows": 7680,
+  "scored_inputs": 1612800,
+  "flagged_kept": 2004341,
+  "flagged_kept_on_time": 0,
+  "rejected": 1267869,
+  "query_loss_including_warmup": 255605,
+  "raw_sha256": "17b19f92b2b4c52d270b4cbf59f49fb1882d8e156224c7742d526a57a4256572",
+  "build_sources_sha256": "d2bd4d173ab9c6af2769968292383f0b80cf98854b2498105abc405cb4b29153"
+}

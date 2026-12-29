@@ -1,0 +1,29 @@
+{
+  "replays": 12,
+  "cases": [
+    [
+      31500,
+      10,
+      100
+    ],
+    [
+      31501,
+      25,
+      175
+    ],
+    [
+      31502,
+      10,
+      250
+    ],
+    [
+      31503,
+      25,
+      350
+    ]
+  ],
+  "partition_tests": 3000,
+  "deadline_tie": "pass",
+  "queued_and_paid": "pass",
+  "window_clip": "pass"
+}
