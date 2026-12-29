@@ -1,0 +1,8 @@
+{
+  "algorithm": "v4.1",
+  "secondary_days": [7300,7330],
+  "secondary_B": [6300,6330],
+  "new_sha256": "e69dca02688ff4f62637a2cb040b6cf5f2a7cee5b3416461953465ec16f87a10",
+  "primary_stream": "async_full",
+  "primary_batch": "full"
+}

@@ -1,0 +1,54 @@
+--- a/joint.cpp
++++ b/joint.cpp
+@@ -133,7 +133,7 @@
+  double hh[24];int workday=-1;
+  Curve(){fill(hh,hh+24,1.);}
+  void load(int seed){
+-  ifstream in(seed<7300?"data/days.csv":"data/new.csv");string str;
++  ifstream in(seed<7300?"data/days.csv":seed<7400?"data/new.csv":"data/third.csv");string str;
+   while(getline(in,str)){
+    replace(str.begin(),str.end(),',',' ');istringstream row(str);int s;string date;
+    if(!(row>>s)||s!=seed)continue;
+@@ -150,9 +150,9 @@
+  Curve curve;if(ext)curve.load(seed);
+  Net n;n.B=true;n.nodes=10;n.mbps=mbps;
+  for(int v=0;v<10;v++){n.mhz[v]=ui(g,3000,7500);n.prop[v]=ui(g,10000,30000);}
+- vector<Config> methods={{"merge",0,0,false},{"always",1,0,false},{"adaptive",2,0,false},
+-  {"oldgate_group",2,2,true},{"nocache_group",0,2,true},{"gate",3,0,false},
+-  {"first",3,3,true},{"unprotected",3,2,false},{"full",3,2,true}};
++ assert(ext&&stream&&!stress);
++ vector<Config> methods={{"merge",0,0,false},{"full",3,2,true},
++   {"async_bounded",4,2,true},{"async_bounded_open",4,2,false}};
+  Trial<10> run(out,n,env,methods);
+  constexpr int K=125;
+  int mc[K],kb[K],rank[K],counts[K]{};uint16_t mask[K]{};
+--- a/flow.hpp
++++ b/flow.hpp
+@@ -54,19 +54,26 @@
+    const i64 now=max(w.available,t);
+    auto &net=w.net;
+    const int fast=max_element(net.mhz.begin(),net.mhz.begin()+net.nodes)-net.mhz.begin();
++   // Only in the extra experiment. A multi-block task is admitted for
++   // lookup only on an idle ingress CPU, and for at most 1/5 of its cadence.
++   // All other work can be released at the current arrival instant.
+    bool enabled=8*net.wire(200)<10*net.cpu(400,fast);
+    for(size_t j=0;j<jobs.size();++j){
+      Pending e{now,serial++,start+j,measured,jobs[j],0,0};
+      int d=e.job.dst;
++     const bool bounded=w.config.query==4;
++     const bool free=!bounded||w.st.cpu[d]<=now;
+      for(int i=0;i<e.job.n;i++){
+        auto& b=e.job.b[i];
+-       if(!enabled||!w.check(d,e.job.app,b.mc,now,e.job.due,b.probe)){
++       bool fits=!bounded || (max(now,w.st.cpu[d])+net.cpu(25,d)<=now+gap/5);
++       if(!free||!fits||!enabled||!w.check(d,e.job.app,b.mc,now,e.job.due,b.probe)){
+          b.cached=0;continue;
+        }
+        w.st.cpu[d]=max(now,w.st.cpu[d])+net.cpu(25,d);
+        e.ready=w.st.cpu[d];e.queries++;
+        if(b.probe)e.feedback|=1u<<i;
+      }
++     if(bounded)assert(e.ready<=now+gap/5);
+      pending.push(e);
+    }
+    cost+=elapsed_ns(timer);

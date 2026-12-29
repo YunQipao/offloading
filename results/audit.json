@@ -1,0 +1,17 @@
+{
+  "A4_requests": 1200000,
+  "B4_requests": 119320710,
+  "C_requests": 120492935,
+  "H_requests": 1555200,
+  "X_requests": 398064,
+  "Y_requests": 396096,
+  "checked_arms": 6330,
+  "frozen_same_except_timing": 3960,
+  "he_frames": 17280,
+  "internal_mask_pairs": 32460,
+  "micro_tasks": 8076,
+  "paper_mask_pairs": 1260,
+  "paper_streams": 300,
+  "static_candidates": 1331000,
+  "zhu_frames": 168000
+}

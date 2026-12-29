@@ -1,0 +1,17 @@
+{
+  "dates": 90,
+  "matches": 720,
+  "seconds": 9.93,
+  "sources": {
+    "src/demand.hpp": "59357e93a88afbd0f441b0b7efb6f71705c8bada4109deb1a856789770a7488d",
+    "src/zhu.hpp": "81d2abe28b60f910f42da43c85aee5882476ea6cac08ad261abfdd7c99c7a13b",
+    "src/flow.hpp": "493157f4bba8d3f082b5c9a14856f677e581966335db7dcec32b73550652da59",
+    "src/controller.hpp": "8d5d1df76e4cf600272366a89ee868026ce99dfe6fc008e0786d802d703e8be7",
+    "src/he.hpp": "bebe89ee6f22b70a2762d89ed48a89ac53338334d3eefa6c6de0f4fd175d6266",
+    "src/kernel.hpp": "e79ba41f45dd3aa71a0fa40f9d966956bc2cc932b402555a1f4ceab10ce31dfd",
+    "src/joint.cpp": "e3ef7d753d33fc9f344654359a164059b905bf38ce57098fc0cfa8b989c7d323",
+    "src/group.inc": "406a7cf090ebb06a38602bc1aff1d77625c304373115aec586df394311440c1b",
+    "extensions/bounded.patch": "70a4a56cd94ca7f454c6598ccf51d19718807f4dbb10b922ca26e7de272c2d2f",
+    "extensions/study.py": "542c6828322562489512aa92e7414e3a55e0324f00b236e3e94e19ac0782518f"
+  }
+}
