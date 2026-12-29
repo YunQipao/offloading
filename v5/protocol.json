@@ -1,0 +1,10 @@
+{
+ "version":5,
+ "experiments":[
+  {"stage":"Cache","binary":"cache","seeds":[[8000,8030],[8050,8080]],"environments":["b80","b_switch"]},
+  {"stage":"Guard","binary":"guard","seeds":[[8100,8130],[7200,7230],[7300,7330],[7400,7430]],"environments":["g_batch","g_stream","g_burst","g_dense","g_conflict","g_clear","g_x","g_y","g_z"]}
+ ],
+ "cache":{"baseline":"v4","primary":"cap","combined":"joint","frames":48,"warmup":4,"price":0.01,"max_new_fraction":0.08,"probe":0.025},
+ "guard":{"baseline":"old","primary":"new","max_extra_work_share":0.20},
+ "inference":{"bootstrap":10000,"random_state":50123,"unit":"paired seed, date or cluster","scope":"pointwise, exploratory"}
+}

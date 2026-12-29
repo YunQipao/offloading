@@ -1,0 +1,6 @@
+/data/
+/runs/
+/bin/
+/checks/
+/tmp/
+*.parquet

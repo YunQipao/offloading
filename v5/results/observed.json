@@ -1,0 +1,23 @@
+{
+  "clean_sha256": "ff8f96f303860659480cf73e6c1b6340e574ada93c0e5d11e2951cba0c8f1bfb",
+  "days": 21,
+  "replay_days": 20,
+  "sources": 1826,
+  "artifacts": 3352,
+  "shared": 1661,
+  "cross_day": 439,
+  "internal_deps": 310,
+  "all": 6002,
+  "completed": 5888,
+  "failed": 107,
+  "exception": 7,
+  "met_observed": 5888,
+  "late_resolved": 7,
+  "retries": 40,
+  "h24": 6002,
+  "all_refs": 49226,
+  "selected": 5752,
+  "refs": 48015,
+  "run_ms": 6177417485,
+  "queue_ms": 525243638
+}

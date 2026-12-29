@@ -1,0 +1,27 @@
+{
+  "Cache": {
+    "arms": 540,
+    "bounded_frame_rows": 11040,
+    "mask_pairs": 2160,
+    "requests": 241909038,
+    "streams": 60,
+    "update_rows": 25920
+  },
+  "Guard": {
+    "arms": 1890,
+    "mask_pairs": 5670,
+    "requests": 1344948,
+    "streams": 270,
+    "v4_regression_arms": 270
+  },
+  "Verify": {
+    "arms": 9,
+    "bounded_frame_rows": 184,
+    "he_write_kb": 43569032,
+    "mask_pairs": 36,
+    "requests": 3781149,
+    "streams": 1,
+    "update_rows": 432,
+    "v4_async_full_matched": true
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "Cache": {
+    "checked_flags_per_policy": 241909038,
+    "matched_non_timing_fields": true
+  },
+  "Verify": {
+    "checked_flags_per_policy": 3781149,
+    "matched_non_timing_fields": true
+  }
+}

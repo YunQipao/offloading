@@ -1,5 +1,9 @@
 # TOP2 · 边缘计算卸载、结果复用与选择性补算
 
+**最新实验**　[v5 缓存更新、资源保护与多日任务](v5/README.md) · [实验结论](v5/REPORT.md) · [复算结果](v5/results/tables)
+
+## v4 联合调度和两篇论文对照
+
 本仓库提供可复算的 CPU 离散事件实验。模拟器用经典调度、在线统计和有限搜索，把付费缓存查询、在途合并、计算节点选择以及必要时多算一份放在同一套 CPU 和链路预约中。没有模型训练步骤。
 
 [中文实验报告](REPORT.md) · [实验方案](docs/plan.md) · [联合决策](docs/joint.md) · [理论分析](docs/theory.md) · [主表](results/tables/methods.csv) · [配对区间](results/tables/paired.csv)
