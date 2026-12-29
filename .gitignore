@@ -1,0 +1,16 @@
+/data/
+/input/
+/runs/
+/bin/
+/checks/
+/.venv/
+__pycache__/
+*.py[cod]
+*.npz
+*.rar
+*.zip
+*.u8
+*.u16
+*.bin
+*.log
+.DS_Store
