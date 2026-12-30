@@ -1,0 +1,138 @@
+\section{Scheduling with measured service times}\label{sec:online}
+The first runtime experiment suggests that search may optimize a
+schedule for the wrong service times. We therefore fix the query
+charge and rate limits, then separate three decisions. How should a
+completion change the forecast? How long should we wait for a paid
+lookup? How many plans should we evaluate before dispatch?
+
+\subsection{A causal service estimator}
+Let $m_k$ be the isolated median time for key $k$. At the start
+of a compression on worker $v$, record the active compression
+count including this operation. The count determines one of three
+bands $b$ with boundaries 4 and 8. On completion, form
+$r=[s/m_k]_{0.75}^{3}$, where $s$ measures elapsed time from
+dispatch to receipt by the controller, including IPC. Brackets
+denote clipping. Let $P$ denote a pooled slowdown, $L_b$ a
+band estimate, $n_b$ its sample count, and $e_v$ the worker
+residual. Initially $P=L_b=1$ and $n_b=e_v=0$. Each observation
+causes the following updates in order:
+\begin{align}
+e_v &\gets [0.93e_v+0.07(r-P)]_{-0.3}^{0.3},\\
+L_b &\gets 0.90L_b+0.10r,\quad n_b\gets n_b+1,\\
+P &\gets 0.96P+0.04r .
+\end{align}
+The forecast for a block under load band $b$ is
+\begin{equation}
+\hat p_{kv}=m_k\left[\frac{n_b L_b+10P}{n_b+10}+e_v\right]_{0.85}^{2.8}.
+\end{equation}
+At planning time we approximate the load for new work by the
+current active count plus the number of distinct requested keys
+without a visible hit, capped by the worker count. Outstanding
+compressions use the active count, incremented for an unstarted
+operation. Actual starts give a separate, pre-completion error
+diagnostic for executed work. This error is conditional on
+admission and is distinct from error at the earlier planning epoch.
+Costs are nominal for the replication budget. Predicted duration
+changes only calendar occupancy and the resulting decisions.
+No estimate changes the imposed deadline.
+
+The estimator takes constant time per completion and $O(N)$
+state in addition to the key medians. A convex average preserves
+the clipping bounds of its inputs. If the observation ratios in one
+band become constant, the residual error of its unpooled mean
+after $h$ further samples contracts by $0.9^h$. This fact does
+not imply accuracy for censored or nonstationary observations.
+The weights and count boundaries are engineering choices.
+
+\subsection{Search and lookup variants}
+The new two-trial rule, Guard, gives preference to jobs with
+small remaining work relative to slack. Let $W_j$ be residual
+local time after known local hits. The first trial sorts by
+$W_j/\max(1,D_j-t-\lfloor W_j/N\rfloor)$ in microseconds.
+A miss or a timely delivery with less than one sixth of its
+remaining window to spare triggers a second trial in EDF order.
+We prefer more timely jobs, then the smaller sum of positive
+shortfalls below this margin, lower total elapsed time, and fewer
+transferred bytes. This is a heuristic tie break. It offers no
+fixed-state dominance over four-order direct.
+
+The bounded-wait variant starts planning when all replies have
+arrived or 3\,ms from scheduled arrival have elapsed, whichever
+comes first, subject to controller availability. A reply must be
+available at dispatch and satisfy the original 40\,ms timeout.
+Outstanding checks still execute. A request with no usable
+reply can compute or share a pending producer. We cross this
+rule with direct and Guard. Thus we can compare the two-trial
+rule with the same waiting time and the same causal estimates.
+
+\subsection{Matched comparisons with published schedulers}
+We also repeat the 12-condition simulation on seeds 42000--42029.
+We map three published methods to one calendar engine.
+Each receives the same version checks, physical resource limits,
+admission test, tentative rollback and right to use a timely
+second execution. Rejection is always a failure. For these
+adapters a feasible hit or pending result takes priority, followed
+by a timely preferred placement. Earliest feasible delivery is
+the fallback. Trials can diverge in cache contents and backlogs.
+These comparisons measure the transferred decisions under a common
+objective. They do not reproduce the native papers' numerical results.
+
+\emph{He.} We use the projected-gradient optimizer of
+\cite{he2026} on a trailing window of twelve two-second slots
+with one pseudo-observation per class and site. Five classes
+are indexed by groups of 25 keys modulo 125. Anonymous fresh keys
+receive the corresponding synthetic class. The service-share
+variables enter the queueing objective. The optimized routing
+fractions supply preferred workers through surplus routing.
+The physical workers remain serial and all methods pay for
+their queries. We cannot directly implement fluid CPU shares
+in the reservation engine. A second variant runs alternating
+cache optimization every twelve slots and prioritizes requested
+target objects among eligible background transfers. This is a
+soft placement preference subject to actual source availability
+and write limits.
+
+\emph{Zhu.} We use CoRe-S~\cite{zhu2026} to recompute a
+longest-processing-time horizon for every remaining job, omitting
+keys already in flight. We select the smallest horizon and
+prefer the most occupied worker that still fits the block.
+An additional variant uses the value-scaled knapsack in VaRe-C
+on overflow, weighting object size by observed frequency with a
+unit prior and a remaining-lifetime factor. Storage is charged
+at the delivery station. No proactive CPU work is granted.
+The same demand-based refresh rule is available to all methods.
+
+\emph{Amadeo.} We apply the placement algorithm
+of~\cite{amadeo2024} to distinct keys without a cached result.
+Request rates use up to 24 seconds of observed history. Each
+candidate's distance counts output bytes to remote consumers.
+The stability and delay tests protect earlier placements in the
+same batch. Proposed sites still need a feasible upload, CPU
+interval and return. This comparison has no unlimited cloud.
+
+\subsection{A separate two-host diagnostic}
+The two servers could not connect directly in our test. A relay
+forwards binary messages through two persistent SSH channels. The
+client holds the clock and checks every returned payload against
+a reference compression. First we isolate remote service using
+a local CPU lane and a serial remote lane. Sixteen seeds each
+generate forty 100\,ms batches of 18, 22 or 26 single-block jobs.
+Deadline budgets are 90, 125 or 160\,ms. Four policies run in
+random order on the same inputs. A local policy restricts jobs to
+the client. Static uses initial medians from 32 local and nine
+remote operations. Online direct uses the earliest predicted
+completion with exponential smoothing of weight 0.2 in two
+queue-depth bands separated at twelve outstanding jobs. A fourth
+policy may start a remote call early when local demand exceeds
+the batch interval and a deviation allowance fits. This early-call
+rule differs from the multi-block Guard policy.
+
+Across 56,256 offered positions the remote host performs 2,528
+compressions. The median remote round trip is 58.96\,ms and the
+95th percentile is 79.01\,ms. Local, static, online direct and
+early-call policies deliver 67.87\%, 86.41\%, 92.24\% and 88.65\%
+on time. The paired change for online direct versus static is
+$+5.83$ pp $[-1.23,15.99]$. Relative to local execution it is
+$+24.37$ pp $[14.13,35.79]$. The experiment establishes that
+the remote path can absorb real work, with substantial timing
+variation. This single-block diagnostic does not test reuse.

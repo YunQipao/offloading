@@ -1,0 +1,21 @@
+An application can miss a deadline while waiting to learn
+that a reusable result exists. We study complete-job delivery
+when directory checks compete with compression for processor
+time and remote results compete with uploads and cache fills
+at both ends of a transfer. We develop a scheduler that checks
+local processor and receive capacity, tests whole-job reservations
+and releases tentative work on failure. We separate the effects
+of additional search, load-conditioned service estimates and
+the order of directory checks. In a paired simulation with
+345,600 jobs per policy, adaptive search raises on-time delivery
+from 94.520\% to 95.001\% at 1.36 times the planning cost.
+The improvement nearly vanishes at 100\,Mbps. In continuous
+execution, limiting the wait for queries to 3\,ms improves
+delivery by 18.94 percentage points on ten local workers but
+reduces it by 6.34 points with three local workers and one
+remote worker reached through a relay. In a subsequent experiment
+we prioritize queries over unstarted compressions while retaining
+the original timeout. Holding the scheduler and estimator fixed,
+this change improves delivery by 28.42 and 18.31 points in the
+two setups. The latter gains are exploratory and depend on
+the service cost of queries and the queue discipline.

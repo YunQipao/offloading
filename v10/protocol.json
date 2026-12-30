@@ -1,0 +1,12 @@
+{
+  "live": "20 seeds 41200..41219, 30 batches x 8 jobs every 20 ms, 32 and 120 Mbps, eight policies randomized within condition. Fresh start per stream. Primary budget minus direct, plus budget minus bounded to control the query cutoff. Count rejections as failures.",
+  "diagnostic": "41300, 30 s per policy at 32 Mbps, 3 policies. No inferential claims.",
+  "cross": "Independent relay diagnostic, 41100..41115, 40 batches every 100 ms, local, static, direct and guard; guard can open RPC lane early. Single-block jobs; timing includes relay.",
+  "sim": "42000..42029 x 12 conditions of v9 with shared calendar, query, refresh, replication cap and admission. Compare foreground transfers of He, Zhu, Amadeo and controller ablations.",
+  "unit": "Equal conditions within seed, paired percentile bootstrap 10000, seed 42871. Report pointwise intervals.",
+  "followup": {
+    "multi": "3 local PACK and 1 remote, 41400..41411, 45 batches per stream, deadlines 90/120/150 ms, plus 41500 long.",
+    "sweep": "Local after measured. 41600..41611, 20 batches per stream, cutoff sensitivity.",
+    "priority": "After opposing bounded effects. 41700..41711, 25 batches, direct vs prioritizing queued checks, four orders or Guard, both setups separately. All exploratory."
+  }
+}

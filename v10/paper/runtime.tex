@@ -1,0 +1,151 @@
+\section{Continuous Execution}\label{sec:system}
+
+\subsection{From predicted to measured deadlines}
+We implemented a controller and ten Linux worker processes on
+one server. Each worker executes level-one bzip2 on 64\,KiB
+blocks of archived experimental logs. Inputs cross a paced TCP
+loopback connection when a remote worker computes a block.
+The requesting station must receive the compressed output from
+any remote producer. Each transfer occupies both endpoints.
+Background transfers yield after at most 4,096 bytes. We verify
+each transferred payload and each delivered output byte for byte.
+Worker IPC, controller work, data copies and wakeups contribute to
+elapsed time. A centralized directory indexes immutable blocks.
+A lookup includes five CRC32 passes to impose a measured version
+check cost. These checks average 152\,$\mu$s per block.
+
+Each stream offers 20 successive batches of eight four-block jobs
+at intervals of 20 or 30\,ms. The worker queues, reservations,
+caches and background transfers carry over across batches.
+Each station permits 96,000 bytes of storage and the same write
+allowance per 120\,ms, with a 240\,ms lifetime. The slow policy
+ranks missing results by references per byte over the last frame.
+Of 52 distinct blocks, 16 are hot. Each draw selects from the hot
+set with probability 0.78 and from the full pool otherwise,
+resampling within-job duplicates. Ten hot keys change halfway
+through a stream. Only jobs released together can share a pending
+producer. Completed outputs can serve later batches.
+
+We time seven isolated compressions per key and set each deadline
+to the scheduled arrival plus 1.7, 2.1 or 2.5 times the sum of its
+four median service times. The median deadline budget is 42.21\,ms.
+We use measured completion of the last verified result to score
+a job. A missed deadline after admission counts as a failure.
+On 20 seeds, each policy runs with and without admission at 32
+and 120\,Mbps and both arrival intervals, in randomized order.
+Each stream starts cold and drains before the next one. The main
+test thus comprises 800 streams and 128,000 offered job positions
+across treatments. We verify 471,164 delivered blocks. The paired
+intervals resample seeds and give the four conditions equal weight.
+
+\begin{table}[t]
+\centering
+\caption{Continuous execution. The first two columns give on-time
+percentages under compulsory service and optional admission.
+Rejection and planning time refer to admission enabled.}
+\label{tab:live}
+\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Policy & Serve all & Admit & Reject (\%) & $\mu$s/batch\\
+\midrule
+No copy & 44.52 & 54.44 & 17.13 & 291.50\\
+Direct & 47.07 & 55.79 & 15.48 & 294.19\\
+Group & 45.14 & 54.88 & 15.30 & 503.07\\
+Port & 45.17 & 51.38 & 16.88 & 491.35\\
+AR & 47.01 & 54.98 & 14.97 & 418.52\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Admission helps under pressure}
+Table~\ref{tab:live} separates permission to reject from the
+choice of search. Admission improves AR by 7.98 pp
+$[4.69,11.26]$, computed before rounding. The effect is
+concentrated at 32\,Mbps with 20\,ms spacing, where on-time
+delivery rises from 9.22\% to 31.41\% while 30.84\% of arrivals
+are rejected. The intervals in the other three conditions include
+zero. Even with admission, 30.05\% of all offered jobs are accepted
+and finish late on average. Among policies with admission, AR takes
+124.33\,$\mu$s more per batch than direct and its difference in
+on-time rate is $-0.80$ pp $[-3.15,1.80]$.
+
+A second test on 20 fresh seeds with 20\,ms spacing, both port
+rates and admission enabled covers 160 streams and 25,600 offered
+positions. Direct, Quick, Pair and AR deliver 45.00\%, 44.30\%,
+42.39\% and 42.53\% on time. Their respective planning times
+are 294, 189, 214 and 458\,$\mu$s per batch. Pair saves 27.3\%
+of direct's planning time but its on-time difference is $-2.61$
+pp $[-5.64,0.36]$. Quick saves 35.9\% with a difference of
+$-0.70$ pp $[-3.50,2.44]$. Neither interval establishes
+noninferiority. The ranking in simulation need not persist with
+real execution.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.99\columnwidth]{figures/measured.pdf}
+\caption{Paired changes in continuous execution with pointwise
+95\% intervals. Admission and the AR comparison use all four
+conditions. Quick and Pair use the second experiment. The third
+experiment scales service estimates with deadlines fixed.}
+\label{fig:measured}
+\end{figure}
+
+\subsection{Does the service estimate explain the gap?}
+Figure~\ref{fig:measured} contrasts the effects of admission,
+search and service estimates. The mean across isolated per-key medians is 5.01\,ms. Concurrent
+executions average 8.75\,ms of worker CPU per compression in the
+first experiment. These populations have different key frequencies.
+The difference motivates a sensitivity test and does not identify
+the exact slowdown of any particular job.
+
+Using 20 further independent seeds at 20\,ms spacing, we compare
+each scheduler with a version multiplying predicted compression
+times by 1.7. The factor approximates the ratio in the earlier
+experiment. We keep the deadlines, arrivals and actual work fixed.
+This includes scaling the estimated remaining CPU demand in the
+queue. All three policies use admission. Each policy and estimate
+pair runs under both rates for a total of 240 streams. At
+32\,Mbps the changes for direct, Quick and AR are respectively
+$+9.09$, $+8.81$ and $+7.69$ pp, each with a positive pointwise
+lower limit. At 120\,Mbps they are $+2.66$, $-3.00$ and $-2.13$ pp,
+all with intervals including zero.
+
+Over both rates, the change for direct is $+5.88$ pp
+$[2.63,9.27]$. Its on-time rate rises from 45.45\% to 51.33\%.
+It rejects 28.69\% instead of 22.41\% and the fraction of offered
+jobs that are admitted but late falls from 32.14\% to 19.98\%.
+AR rises from 45.67\% to 48.45\%, a difference of $+2.78$ pp
+$[-0.92,6.41]$. A fixed safety factor can discard jobs that a
+faster server would complete. An online estimate conditioned on
+concurrency merits testing.
+
+\subsection{A sustained stream}
+Finally we stress the runtime at 32\,Mbps with 400 jobs/s for
+one minute per policy. Each policy processes the same 3,000
+successive batches with admission and the original estimator.
+We retire references to completed batches while retaining active
+data dependencies. No queue or cache is reset during the minute.
+Each policy sees 24,000 arrivals, including a hot-set change at
+30\,s. Each drains within 31\,ms after the offered minute. Across
+the three executions we verify 245,384 delivered blocks.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.99\columnwidth]{figures/soak.pdf}
+\caption{One sustained trace at 32\,Mbps. Each point represents
+2,000 offered jobs in a five-second window. Lines connect the
+midpoints of consecutive windows.}
+\label{fig:soak}
+\end{figure}
+Figure~\ref{fig:soak} shows substantial variation across windows.
+Direct delivers 64.14\% on time, AR 60.98\% and Quick 60.52\%,
+with rejection rates of 13.51\%, 15.00\% and 15.88\%. Planning
+takes 298, 417 and 181\,$\mu$s per batch, respectively. The
+extended warm-cache period and the input seed differ from the
+short runs. This single trace checks continuity. Its consecutive
+windows do not provide independent replicates for inference.
+
+\input{extensions}
+\input{findings}
+\input{closing}

@@ -1,0 +1,110 @@
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{A}{n} edge application can miss its deadline even when every
+result it needs is already cached. Consider two applications that process
+the same version of a camera frame. They can share a feature extraction
+step if the inputs, model, and preprocessing agree. One application may
+also need an independent result before it can issue an alert. A cached
+feature at another station saves computation, yet fetching it can occupy
+the receiving interface just when the second result is ready. The
+decision to reuse a result therefore affects which other results can
+arrive in time.
+
+\begin{table}[!b]
+\centering
+\caption{A job with two remote cache hits and 170\,ms of slack. Each
+transfer incurs 15\,ms of propagation after serialization.}
+\label{tab:example}
+\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Block & Local CPU & Receive time & Arrival if sent first\\
+\midrule
+$A$ & 120\,ms & 80\,ms & 95\,ms\\
+$B$ & 190\,ms & 110\,ms & 125\,ms\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:example} isolates the conflict. Suppose the local CPU
+and receive port are idle after lookup. Two remote sites hold the
+results, and no alternative worker can finish before the deadline.
+Fetching $A$ saves 25\,ms over computing it locally. If $A$ takes the
+first receive interval, however, the earliest remote arrival of $B$ is
+$80+110+15=205$\,ms. Computing $B$ locally also misses the
+deadline. Computing $A$ locally while fetching $B$ delivers the whole
+job in 125\,ms. A policy that always takes the earliest result for the
+block it sees first can thus lose a feasible job. The example also
+explains why a comparison against a single fixed block order can
+overstate the contribution of a new scheduler.
+
+Several recent approaches address parts of this decision. Edge systems
+can adapt offloading and scheduling to application requirements
+\cite{slam2025}, manage transmission and processing queues to limit
+delay violations~\cite{dong2025}, or place reusable results to reduce
+processing and storage costs~\cite{zhu2026}. Optimizing the paths of
+both input data and computed results can account for congestion on both
+legs~\cite{zhang2026}. Our question is what a scheduler should reserve
+\emph{now} when an offered job earns one unit of value only if every
+required output reaches its destination by a common deadline.
+
+Three decisions interact. First, an offloaded block needs compatible
+send and receive intervals for the upload and again for the return.
+A processor can be idle while either transfer is blocked. Second, a
+pending computation may serve several jobs with different destinations
+and deadlines. A second execution can remove a wait for one destination
+while consuming resources needed by another. Third, under overload, a
+job whose last block arrives late can still occupy the best intervals
+for several other jobs. A scheduler that recognizes this conflict
+before dispatch can release its tentative reservations. Rejection
+remains a failed delivery in the offered workload.
+
+We develop \emph{adaptive replay} (AR), an online policy that compares
+complete schedules for the current arrival batch before committing one.
+It starts from a direct policy that already tries four job orders,
+selects routes by predicted delivery time, and can recompute a shared
+block when waiting would miss a deadline. AR selectively tests other
+placements and orders on copies of the same reservation state. The
+word \emph{replay} refers to this bounded computation within a decision.
+It uses only released jobs and considers at most ten complete schedules.
+
+Our study makes four contributions.
+\begin{itemize}
+\item We model exact result reuse, simultaneous reservations at the two
+ends of a transfer, and admission at the granularity of a complete
+job. An inexpensive fractional test of local CPU and receive capacity
+can rule out some infeasible admissions before route construction.
+\item We design a bounded search that can prioritize shared keys,
+reserve local computation for blocks with expensive returns, and
+reconsider a rejected job. We distinguish the comparison with the
+direct policy on a fixed state from performance across an evolving
+sequence of arrivals.
+\item We assess the incremental benefit of these choices using
+competitors with the same resource limits and access to cache
+information. We examine deadline attainment alongside the cost of
+scheduling, and separate results under modeled timing from measured
+execution.
+\item We measure service times at completion and use load-conditioned
+estimates for subsequent decisions. We compare search depth and
+the time spent waiting for directory replies separately. We test
+remote execution over a live two-host path with an intermediate relay.
+\end{itemize}
+
+The primary comparison also reveals a practical limit. Averaged equally
+over twelve simulated workload and bandwidth combinations, the fraction
+of jobs delivered on time rises from 94.520\% with direct scheduling to
+95.001\% with AR. The gain of 0.481 percentage points falls short of
+our 0.5-point target. It reaches 0.944 points at 10\,Mbps and shrinks
+to 0.003 points at 100\,Mbps, where the direct policy already delivers
+almost every job on time. Mean planning time per offered job is $1.36$ times that of the
+direct policy, within our $1.5$-fold limit. AR therefore meets only
+the planning cost target. We treat the bandwidth breakdown and all
+other secondary comparisons as exploratory.
+
+A follow-up test isolates a second source of contention.
+When version checks queue behind computation, a scheduler
+can spend much of the deadline waiting for its own inputs.
+Shortening that wait helps in only one of our two configurations.
+Prioritizing checks improves delivery in both. Because we
+selected this intervention after observing earlier results,
+we report the paired comparisons on separate seeds.

@@ -1,6 +1,8 @@
 # TOP2 · 边缘计算卸载、结果复用与选择性补算
 
-**最新实验**　[v9 双向预约与过载准入](v9/README.md) · [结果、算法取舍与投稿判断](v9/REPORT.md) · [TMC 英文双栏初稿](v9/paper/manuscript.pdf) · [连续实机验证](v9/live/README.md) · [DGMA 训练](v9/dgma/README.md)
+**最新实验**　[v10 并发预测与跨主机执行](v10/README.md) · [完整结果和投稿判断](v10/REPORT.md) · [论文算法迁移](v10/ADAPTERS.md) · [TMC 双栏稿](v10/paper/manuscript.pdf)
+
+**v9**　[v9 双向预约与过载准入](v9/README.md) · [结果、算法取舍与投稿判断](v9/REPORT.md) · [TMC 英文双栏初稿](v9/paper/manuscript.pdf) · [连续实机验证](v9/live/README.md) · [DGMA 训练](v9/dgma/README.md)
 
 **v8**　[v8 降低调度开销与九类补充实验](v8/README.md) · [16 条策略结果与 TMC 写作判断](v8/REPORT.md) · [真实压缩与 TCP 回传](v8/live/README.md) · [理论分析](v8/docs/theory.md)
 
