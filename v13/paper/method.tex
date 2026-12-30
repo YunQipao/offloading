@@ -1,0 +1,326 @@
+\section{System Model and Objective}\label{sec:model}
+
+\subsection{Jobs, versions, and information}
+A station can serve both as a client gateway and as a worker. Let
+$\mathcal V$ denote the $N$ stations. Job $j$ enters at station $d_j$
+at time $a_j$ with absolute deadline $D_j$ and required block set
+$\mathcal B_j$. Each block $b$ specifies an input of $i_b$ bytes,
+an output of $o_b$ bytes, work $c_b$, and a version key $k_b$. A key
+identifies a deterministic computation, including its arguments and
+software version. Different versions cannot substitute for each other.
+Within a job we collapse identical requirements. The arrival process
+can correlate key popularity, batch size and destination. The controller
+does not know subsequent arrivals.
+
+We consider jobs whose blocks can run in parallel and join at a common
+destination. Let $F_{jb}$ denote the delivery time of a block and
+$C_j=\max_{b\in\mathcal B_j} F_{jb}$. A rejected job has $C_j=\infty$.
+For offered jobs $\mathcal J$, we seek a causal policy $\pi$ maximizing
+\begin{equation}\label{eq:obj}
+ H(\pi)=\frac{1}{|\mathcal J|}\sum_{j\in\mathcal J}
+               \mathbf 1\{C_j\le D_j\}.
+\end{equation}
+This objective gives one vote to a completed job. It gives no partial
+credit to a response missing a single block. We report service work,
+bytes, rejection rates, and planning time separately. A network that
+requires every late job to complete needs a different admission rule.
+
+
+\subsection{Three calendars per station}
+Station $v$ has a serial CPU with processing time $p_{bv}$ for block
+$b$, a transmit interface $T_v$ and a receive interface $R_v$.
+Each resource has a calendar of disjoint half-open intervals.
+A transfer from $u$ to $v$ takes the same interval on $T_u$ and
+$R_v$, allowing concurrent communication in the opposite direction.
+At rate $B$ bits/s its serialization time is $w(s)=8s/B$ for $s$
+bytes. A one-way propagation delay $\ell$ follows serialization.
+We round service times up to integer microseconds. No resource is
+held for propagation.
+
+Let $G(\mathcal R,t,p)$ be the earliest time at least $t$ at which
+all calendars in $\mathcal R$ have a common gap of length $p$.
+The arrival of a message released at $t$ is
+\begin{equation}\label{eq:wire}
+ A_{uv}(t,s)=G(\{T_u,R_v\},t,w(s))+w(s)+\ell .
+\end{equation}
+Use $A_{uv}(t,s)=t$ for $u=v$ or $s=0$. For a new computation
+at $v$ requested by $d=d_j$, the tentative schedule uses
+\begin{align}
+ t_i &= A_{dv}(t,i_b),\qquad
+ t_c=G(\{\mathrm{CPU}_v\},t_i,p_{bv})+p_{bv},\\
+ F_{jb} &= A_{vd}(t_c,o_b).
+\end{align}
+Only the winning route adds intervals, in input, compute, and return
+order. A stored result skips the first two operations. A pending
+computation replaces $t_c$ by its committed completion time.
+Each remote consumer pays for its own return, even if it shares
+the computation. The model assumes point-to-point transfers and
+provides no multicast discount.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.98\columnwidth]{figures/calendars.pdf}
+\caption{Both transmitter and receiver must fit the same interval.
+Solid green and dashed red mark alternative bookings.}
+\label{fig:calendar}
+\end{figure}
+As Fig.~\ref{fig:calendar} illustrates, an early reservation may leave usable space before its start.
+For example, a transfer reserved for $[8,12)$ on two interfaces
+does not prevent a new four-unit transfer at time 2 if both
+interfaces are idle until 8. A scheduler retaining only the last
+finish time would postpone it until 12. Both Direct and our proposed method search these gaps.
+
+\subsection{Charging for reuse}
+Incoming requests may pay a local CPU cost to acquire the holder
+mask of a version. An unqueried block has an empty mask. A local hit
+has no remaining service cost after lookup. Remote cache reads
+compete with both uploads and other responses. If a remote read is
+slow, the scheduler can execute the block. In-flight computations
+are known through controller reservations. For each key at most two
+concurrent providers are tracked within the sharing scope. The sum $E$ of extra work obeys
+\begin{equation}\label{eq:budget}
+ E \le \eta I,\qquad I=\sum_{j\text{ offered so far}}\sum_{b\in\mathcal B_j}c_b .
+\end{equation}
+We charge each repeat execution while another is pending as extra
+work. Computation that bypasses a cache entry with no active producer
+counts as base work. Here $\eta=0.2$. In live execution we enforce this allowance
+within each batch separately. Jobs offered together enter the
+denominator together, including subsequent rejections. Thus this
+budget controls replication relative to demand and does not cap
+overall CPU service. All CPU operations still require a feasible
+calendar interval.
+
+For Swift and Shared the simulation starts with empty caches. A destination may insert
+a delivered block on the second or a later observed use. A bounded
+secondary process considers absent keys with previous-frame history,
+ranks them by recent references per byte, and fetches at most one
+eligible item per station and frame. The source must possess the
+version. The update occupies both ports and becomes visible after
+arrival. The scheduler enforces per-station space, write and
+expiration limits. The testbed implements the same two timescales
+with workload-specific parameters and measured queues.
+
+\section{Selective Scheduling and Admission}\label{sec:algorithm}
+
+\subsection{A capacity test before tentative placement}
+Fix a decision time $t$ after lookup and an existing calendar.
+For one job with input station $d$, let $U$ and $V$ be the unoccupied
+durations on the local CPU and receive port in $[t,D_j)$.
+Exclude local hits, pending keys, and keys shared within this
+batch to give them the most optimistic service. Call the remaining
+set $\mathcal K$. For $b\in\mathcal K$, write $p_b=p_{bd}$ and
+$r_b=w(o_b)$. A block either consumes $p_b$ of local service or
+requires at least $r_b$ of reception. Ignore all uploading, remote
+CPU work, propagation, and fragmentation. Even this relaxation must
+admit a solution
+\begin{equation}\label{eq:relax}
+ \sum_b p_b x_b\le U,\quad
+ \sum_b r_b(1-x_b)\le V,\quad 0\le x_b\le1 ,
+\end{equation}
+where sums range over $\mathcal K$. A block for which $p_b>U$ and
+$r_b>V$ can also be rejected by integrality.
+
+\begin{proposition}\label{prop:cert}
+If the maximum avoided receive time in the fractional knapsack
+with weights $p_b$, values $r_b$, and capacity $U$ is below
+$\sum_b r_b-V$, the job cannot meet its deadline with the given
+reservations and lookup information.
+\end{proposition}
+\begin{proof}
+Any feasible schedule induces a binary choice for each remaining
+block by marking local executions. The two independent serial
+resources give the two inequalities of~\eqref{eq:relax}.
+Relaxing these marks to fractions can only enlarge the set.
+Moving local service from a smaller to a larger $r_b/p_b$ until
+one variable hits its bound never decreases avoided traffic.
+The optimum therefore fills capacity in nonincreasing ratio order
+and uses at most one fractional block. If that optimum is insufficient,
+the induced binary choice is impossible.
+\end{proof}
+
+This $O(|\mathcal K|\log|\mathcal K|)$ test is deliberately
+one-sided. Passing it gives no guarantee of compatible gaps at
+both endpoints. A job that fails given an earlier tentative
+reservation may succeed under another order. The certificate is
+recomputed for each replay.
+
+\subsection{Whole-job admission and direct scheduling}
+A trial starts with the post-lookup calendars. It journals every
+new interval, provider and resource charge for the current job.
+If the certificate fails, it skips the job. Otherwise it constructs
+routes until all required outputs fit or one misses its deadline.
+In the latter case it undoes only this job's additions. It retains
+query costs and reservations of earlier admitted jobs. When the
+admission switch is disabled the executor skips unstarted stages at expiry and charges started stages in full.
+We distinguish a certificate of infeasibility from a failed
+heuristic attempt. Both lead to a rejection in that trial, but the
+second can be reversed by changing the routing decisions.
+
+The direct policy tries arrival order, earliest deadline first
+(EDF), shortest local work first, and least slack first. Slack here
+is deadline minus full local service time, since the decision time is
+common. The first order preserves input block order and the others
+process heavier blocks first. Each block uses its earliest predicted
+delivery option. If a pending key would miss the deadline, the
+scheduler attempts one alternative execution that can finish and
+return in time, subject to~\eqref{eq:budget}. The controller compares
+the four complete batch plans lexicographically by more on-time jobs,
+less extra work, smaller sum of delivery delays from $t$, fewer
+transferred bytes, then less base work.
+
+\subsection{Sharing paid checks}
+Swift first groups references to the same immutable version in the
+current batch. Each group uses one paid check at the first request's
+ingress. This assumes an authoritative directory with a common view
+and a trusted identifier available before dispatch. A consumer cannot
+use the answer before the read finishes. In measured runs a timeout
+leaves its mask empty. A check moves ahead of waiting computations
+at that site. Active computations run to completion. An earlier
+check retains its position. This discipline gives no absolute
+bound on the wait of a computation under sustained overload.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}{.97\columnwidth}
+\begin{algorithmic}[1]
+\Require Arrivals $J$, release $a$, timeout $\tau$
+\State Initialize an empty table of futures $Q$
+\For{each block reference $(j,b)$ in input order}
+  \If{$k_b\notin Q$}
+    \State Enqueue a check on $d_j$ before waiting compute
+    \State $Q[k_b]\gets$ future of this paid check
+  \EndIf
+  \State Attach $(j,b)$ to $Q[k_b]$
+\EndFor
+\State Wait for all answers or until $a+\tau$
+\For{each $(j,b)$}
+  \State Use a timely reply to read the live holder set
+  \State Otherwise mark the version unknown
+\EndFor
+\State Return the masks and the charged resource state
+\end{algorithmic}
+\end{minipage}
+\caption{Algorithm 1. Measured query dispatch. Sharing does not
+authorize a free lookup or a free remote result transfer.}
+\label{fig:ask}
+\end{figure}
+
+\begin{proposition}
+For $b$ references to $u$ distinct versions, suppose one check
+of key $k$ costs $q_k$ units of processor work independent of site.
+If all checks run, coalescing saves exactly
+$\sum_k(m_k-1)q_k$ for multiplicities $m_k$. With a common
+cost, the fraction saved is $1-u/b$.
+\end{proposition}
+\begin{proof}
+Charge each key once instead of $m_k$ times. Summing over the
+disjoint groups gives the expression. The result concerns work.
+Two sites with distinct queues need not observe the same latency.
+For example, let the first site be busy for ten units and the second
+idle. With unit checks and a five-unit timeout, an independent second
+check can return in time while the shared check times out for both.
+\end{proof}
+
+\subsection{Bounded plans and the role of forecasts}
+The baseline Shared uses the four Direct orders with the same
+coalesced reads as Swift. Both calibrate local service from
+observed medians. Remote estimated service includes transport.
+Lite, an earlier comparison policy, uses a local forecast only to
+break ties for identical admitted sets. None of the proposed
+orders uses an inflated local forecast as an admission threshold.
+
+\begin{figure}[t]
+\begin{algorithmic}[1]
+\Require Batch $J$, snapshot $X$ after paid checks
+\State $P\gets\varnothing$
+\For{$o$ in (EDF, least slack, arrival, shortest, residual)}
+  \State $Y\gets$ copy of $X$
+  \For{each application in order $o$}
+    \State Check the capacity certificate
+    \State If infeasible, skip the application
+    \State Mark a journal checkpoint
+    \State Reserve each block by predicted delivery
+    \State Undo this job if any required result misses
+  \EndFor
+  \State Keep $Y$ if better than $P$ by Direct's score
+  \If{all applications admitted in $P$}
+    \State \textbf{break}
+  \EndIf
+\EndFor
+\State \Return $P$
+\end{algorithmic}
+\caption{Swift. The final residual pass uses the local preference
+described in the text. Reads remain charged on rollback.}
+\end{figure}
+Only the final pass sorts applications by nominal work left after
+local hits. Within an application, blocks with more output bytes
+per cycle come first. A timely local route wins if it fits the
+remaining local budget. This alternative can save the receive
+port for an output with no timely local execution.
+
+\section{Analysis}
+\input{hardness}
+\begin{proposition}
+For a fixed post-query snapshot, Swift's planned timely count is
+at least that of Shared.
+\end{proposition}
+\begin{proof}
+If Swift stops early it attains the upper bound $|J|$. Otherwise
+it evaluates every Shared candidate on an independent copy of the
+same input state, and retains the highest timely count.
+\end{proof}
+This comparison concerns one batch. Two full plans may differ in
+slack, reservations and written versions. A plan that fills a CPU
+until the deadline may lose a job under even slight jitter.
+The result does not imply dominance for a sequence of batches.
+
+\begin{figure}[t]
+\begin{algorithmic}[1]
+\Require Current best delivery $f$, block $b$ at $d$
+\For{eligible sites $v$, starting with $d$}
+  \State $r\gets$ unavoidable return time from $v$
+  \State $u\gets$ unavoidable input time to $v$
+  \If{$t+u+p_{bv}+r>f$}
+    \State \textbf{continue}
+  \EndIf
+  \State Find actual input and CPU gaps, giving finish $g$
+  \If{$g+r\le f$}
+    \State Evaluate the return gap and update the best route
+  \EndIf
+\EndFor
+\end{algorithmic}
+\caption{Bound. Apply only to fresh execution candidates under
+earliest delivery. Cache and pending routes are evaluated separately.}
+\end{figure}
+
+\begin{proposition}
+Bound preserves the Direct decision on a fixed input, including
+the site selected on an equal delivery time.
+\end{proposition}
+\begin{proof}
+Set $u$ and $r$ to serialization plus propagation for each
+nonempty remote leg and to zero otherwise. Waiting cannot reduce
+delivery below $t+u+p_{bv}+r$. Once computation is scheduled,
+$g+r$ remains a lower bound. Both skips require strict inferiority.
+The remaining candidates use the same total order including
+locality and site identifier. An ineligible duplicate is never an
+incumbent. By induction each inserted route matches Direct, so
+each subsequent calendar and every rollback also matches. The
+four complete plans are compared in Direct's original order.
+\end{proof}
+We checked action fields, rejected indices and completion times
+on 5,000 random fixed snapshots with heterogeneous queues, local
+hits, pending sharing and paired reservations. This is a functional
+check. Wall-clock scheduling can differ because runtime itself
+changes the next snapshot.
+
+With $b$ references, $N$ sites and $L$ intervals per calendar, the
+vector implementation rescans at most $2L$ conflicts for a paired
+gap. For $h$ pending keys and $K$ trials a conservative bound is
+\begin{align}
+O(K[&N(L+1)+h+b\log(b+h+2)\nonumber\\
+ &+bN(L+1)^2]).
+\end{align}
+The peak auxiliary space is $O(N(L+1)+h+b)$ with sequential
+trials. Swift uses one to five trials and Bound always uses four.
+Both seek lower typical work. Neither improves worst-case order.

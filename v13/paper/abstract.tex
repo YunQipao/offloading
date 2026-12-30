@@ -1,0 +1,16 @@
+Edge applications often share inputs but must deliver all outputs
+before a deadline. We study how much scheduling work can be saved
+once identical cache checks have been combined. Swift stops searching
+when one candidate admits every application. Bound retains all four
+orders and prunes individual routes using lower bounds on delivery
+time. We distinguish guarantees for a fixed calendar from behavior
+under measured execution. In paired simulation Swift delivers
+94.85\% on time against 94.74\% for shared-query Direct. On local
+compression workers it saves 53.9\% of planning time, but its
+one-sided lower confidence bound of $-1.91$ percentage points
+fails a one-point noninferiority criterion. Exact route pruning
+saves 18.8\% in a separate panel. Staging immutable inputs on
+a second host increases the fraction of remotely executed blocks
+from 2.34\% to 3.80\% in a sustained stream. A replay over 41
+build days further illustrates how spare capacity limits the
+discriminating power of deadline metrics.

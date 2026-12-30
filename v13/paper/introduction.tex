@@ -1,0 +1,76 @@
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{A}{n} edge application can miss its deadline even when every
+result it needs is already cached. Consider two applications that process
+the same version of a camera frame. They can share a feature extraction
+step if the inputs, model, and preprocessing agree. One application may
+also need an independent result before it can issue an alert. A cached
+feature at another station saves computation, yet fetching it can occupy
+the receiving interface just when the second result is ready. The
+decision to reuse a result therefore affects which other results can
+arrive in time.
+
+\begin{table}[!b]
+\centering
+\caption{A job with two remote cache hits and 170\,ms of slack. Each
+transfer incurs 15\,ms of propagation after serialization.}
+\label{tab:example}
+\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Block & Local CPU & Receive time & Arrival if sent first\\
+\midrule
+$A$ & 120\,ms & 80\,ms & 95\,ms\\
+$B$ & 190\,ms & 110\,ms & 125\,ms\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:example} isolates the conflict. Suppose the local CPU
+and receive port are idle after lookup. Two remote sites hold the
+results, and no alternative worker can finish before the deadline.
+Fetching $A$ saves 25\,ms over computing it locally. If $A$ takes the
+first receive interval, however, the earliest remote arrival of $B$ is
+$80+110+15=205$\,ms. Computing $B$ locally also misses the
+deadline. Computing $A$ locally while fetching $B$ delivers the whole
+job in 125\,ms. A policy that always takes the earliest result for the
+block it sees first can thus lose a feasible job. The example also
+explains why a comparison against a single fixed block order can
+overstate the contribution of a new scheduler.
+
+Several recent approaches address parts of this decision. Edge systems
+can adapt offloading and scheduling to application requirements
+\cite{slam2025}, manage transmission and processing queues to limit
+delay violations~\cite{dong2025}, or place reusable results to reduce
+processing and storage costs~\cite{zhu2026}. Optimizing the paths of
+both input data and computed results can account for congestion on both
+legs~\cite{zhang2026}. Our question is what a scheduler should reserve
+\emph{now} when an offered job earns one unit of value only if every
+required output reaches its destination by a common deadline.
+
+A practical question is whether a scheduler can save time by
+stopping once every job has a feasible route. In a static model
+all such schedules deliver exactly the same count. In a live
+system the order also determines which workers remain busy, the
+slack left to absorb prediction errors, and future cache contents.
+Stopping early and pruning provably inferior routes are therefore
+different interventions.
+
+We compare two approaches. Swift tests Direct's four candidate
+orders in a different sequence and stops on full admission. It
+also tests one placement favoring local computation after a
+failure. Bound retains the full Direct ordering and uses lower
+bounds to skip unnecessary calendar searches. Both share verified
+versions and protect current commitments. Our contributions are
+\begin{itemize}
+\item a batch-level delivery guarantee for early stopping and an
+exact route-equivalence argument for pruning,
+\item a paired noninferiority study that separates a planner's
+calendar score from measured last-output delivery,
+\item a physical two-host experiment separating the cost of staging
+immutable inputs from the cost of returning results, and
+\item an independent scheduling projection on actual build tasks
+with recorded deadlines and artifact dependencies.
+\end{itemize}
+Bound was introduced after the primary test of Swift and its
+results are exploratory. We retain the original test and margin.

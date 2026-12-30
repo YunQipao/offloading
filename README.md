@@ -1,6 +1,8 @@
 # TOP2 · 边缘计算卸载、结果复用与选择性补算
 
-**最新实验**　[v12 共享查询与有限联合调度](v12/README.md) · [实验结论与投稿判断](v12/REPORT.md) · [论文适配核验](v12/AUDIT.md) · [TMC 双栏稿](v12/paper/manuscript.pdf)
+**最新实验**　[v13 共享查询下的非劣效检验与跨机预置](v13/README.md) · [结果和投稿判断](v13/REPORT.md) · [适配范围](v13/AUDIT.md) · [TMC 双栏稿](v13/paper/manuscript.pdf)
+
+**v12**　[v12 共享查询与有限联合调度](v12/README.md) · [实验结论与投稿判断](v12/REPORT.md) · [论文适配核验](v12/AUDIT.md) · [TMC 双栏稿](v12/paper/manuscript.pdf)
 
 **v11**　[经典算法替换与三层对照](v11/README.md) · [结果与算法取舍](v11/REPORT.md)
 

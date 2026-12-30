@@ -1,0 +1,55 @@
+{
+  "primary": "Swift minus shared, local equal-weight paired seed, one-sided 95% bootstrap lower > -1 pp (one extra miss per 100, research choice). Secondary simulation same margin. No post hoc pooling.",
+  "local": {
+    "seed": 53000,
+    "count": 40,
+    "batches": 20,
+    "rates": [
+      32,
+      120
+    ],
+    "arms": "swift shared lite upward core"
+  },
+  "sim": "53100..53129 x 12, exploratory query and reuse sensitivity",
+  "ci": "Firefox Nov, Dec all available complete records; paired days descriptive",
+  "remote": {
+    "seed": 53200,
+    "count": 8,
+    "batches": 25,
+    "rates": [
+      32,
+      120
+    ],
+    "arms": "swift shared core upward raw"
+  },
+  "sustain": {
+    "seed": 53300,
+    "count": 1,
+    "batches": 1500,
+    "rates": [
+      32
+    ],
+    "arms": "swift shared core upward raw"
+  },
+  "bound": {
+    "seed": 53400,
+    "count": 40,
+    "batches": 15,
+    "rates": [
+      32,
+      120
+    ],
+    "arms": "bound shared core upward"
+  },
+  "cheap": {
+    "seed": 53500,
+    "count": 12,
+    "batches": 15,
+    "rates": [
+      32,
+      120
+    ],
+    "arms": "bound shared core upward"
+  },
+  "exploration": "Follow-up new seeds. Bound vs shared same -1pp margin, four routes orders, one pass CRC for cheap; secondary only."
+}

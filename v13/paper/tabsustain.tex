@@ -1,0 +1,10 @@
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Continuous hybrid execution. Plan in microseconds per batch, remote share of opened blocks and mean RPC in ms.}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Policy & Timely & Reject & Plan & Calls & Share & RPC\\\midrule
+Z-LPT & 51.11 & 36.07 & 92 & 506 & 3.54 & 52.9\\
+Swift-raw & 43.59 & 39.33 & 259 & 317 & 2.34 & 82.7\\
+Shared & 52.58 & 32.65 & 219 & 542 & 3.82 & 48.9\\
+Swift & 51.79 & 32.35 & 247 & 542 & 3.80 & 49.0\\
+H-rank & 48.85 & 37.33 & 92 & 484 & 3.41 & 55.4\\
+\bottomrule\end{tabular}\end{table}

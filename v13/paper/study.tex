@@ -1,0 +1,260 @@
+\section{Experimental Design}\label{sec:design}
+We ask four questions. What changes when only the physical resource
+model is shared? How much of the gap survives common enhancements?
+What work does each component save? Do the gains persist when real
+service times differ from the planning calendar?
+
+\subsection{Paired simulation}
+We simulate ten heterogeneous stations at 10, 25 and 100 Mb/s. Each has 3.6 MB of cache, a six-second write period and 24-second validity. Batches arrive every 400 ms. Each seed samples integer
+speeds from 3 to 7.5 GHz and uses rounded per-site ratios relative
+to 5 GHz. A job draws six to ten distinct blocks with 200--600
+million cycles (MC), 50 kB inputs, and 140--260 kB outputs. A block
+uses a shared version with probability 0.6 and an otherwise unique
+version. This parameter is not an observed hit rate. The shared
+catalogue has five classes and 25 keys per class. Popularity shifts
+every 24 seconds. Deadlines are the arrival time plus 1.1, 1.5 or
+1.9 times the full local processing time. Inputs, versions, sites
+and deadlines are generated before any policy runs.
+
+Local and hybrid measurements use 20 ms inter-arrivals,
+eight applications per batch and four blocks per application.
+Both have 96 kB caches per site, 120 ms write periods, 240 ms
+validity and 40 ms check windows. The local setup has ten workers.
+The hybrid setup uses three local compression workers and one
+physical remote lane.
+
+
+The four five-batch patterns are constant two, constant six,
+$(12,2,2,2,2)$ and $(20,0,0,0,0)$. Together with the three rates
+they give twelve conditions per seed. One-way propagation is
+15 ms. A check costs 5 MC. The cache write allowance per period
+equals capacity. A background transfer must fit the first 120 ms
+of the frame and carry at most 288 kB. We score the final 96 s of
+each 108 s stream, yielding 345,600 offered jobs per policy.
+Resource accounting includes warm-up. Planning time is measured
+outside simulated time.
+
+\subsection{Three comparison layers}
+\textit{Policy-preserving adaptations.}
+HEFT~\cite{heft2002} orders independent branches by mean compute
+and return cost to a fixed join. EDF-EFT orders applications by
+deadline and blocks by decreasing work. Both use earliest delivery
+and have no cache or replication. All methods use the same stage
+expiry, unit costs, capacity and information limits. Without predictive
+admission a stage that has not started by expiry is skipped. An
+operation already in service incurs its full cost. Rejected jobs
+and expired jobs stay in the denominator.
+
+For He et al.~\cite{he2026} we use projected gradient updates with
+backtracking, sampled load routing, a search decision at the chosen
+site, and alternating cache placement. Samples are drawn from
+twelve past two-second slots. The solver optimizes continuous
+shares internally. The physical CPU serializes work, and placement
+targets become effective only through feasible writes. We preserve
+class identity even for private versions. Lookup rates use historical
+demand and current residency. No unpaid per-request hit is exposed.
+
+For Zhu et al.~\cite{zhu2026}, we recompute virtual longest-processing-time
+bounds, select a job, merge assigned keys and charge the retrieval
+test on its remaining keys. The packing horizon is recomputed after
+the read. We prefer the busiest bin that fits. The retention step
+uses scaled-value dynamic programming and a greedy completion at
+capacity pressure. We use frequency proxies and remaining lifetime.
+The full proactive refresh cycle is outside this adaptation.
+
+For Amadeo et al.~\cite{amadeo2024} we evaluate the effective rate
+$\lambda/(1+\lambda T)$, rank sites by communication cost, sort
+contenders in descending cost, and apply the strict delay test
+to the candidate being added. Multiple references at one destination
+count once per version in the distance vector. We use a finite pool
+with earliest delivery as a fallback for exhausted choices. Shared
+physical calendars replace the original topology. We do not rank the
+earlier learned transfer~\cite{chen2026} because its previous
+training traces did not establish stable convergence on this model.
+
+\textit{Enhancement.}
+We add admission, cross-batch pending reuse, conditional duplication
+and a route fallback in sequence. We also test fallback alone.
+It relaxes the preferred assignment if a timely route exists, subject
+to the active replication rules. A final legacy endpoint uses the
+previous common check and cache framework. This endpoint changes
+several mechanisms at once. Original-policy results measure adaptation
+to this environment and cannot be interpreted as scores reported by
+the authors.
+
+\textit{Removal and cost controls.}
+We compare against four-order Direct, Direct with shared reads,
+single-pass schedules, and the earlier adaptive replay (AR) with
+up to ten trials. Removal tests isolate lookup sharing, duplication,
+predictive admission, and cache operation. Turning off all pending
+reuse also disables the dependent duplication option. To isolate
+reuse, we compare that arm to reuse without duplication.
+We report CPU work per offered job, including paid queries. Planning
+cost excludes input generation and most maintenance. We also record
+the 99th percentile of total batch decision time in each stream.
+
+\subsection{Decision criterion}
+The primary comparison fixes Swift and Shared on 40 new local
+seeds. Within each seed we average delivery percentages equally
+across 32 and 120 Mb/s. For seed differences $d_s$, we test
+$H_0:E[d_s]\le-1$ against $H_1:E[d_s]>-1$ in percentage
+points. We chose one additional miss per 100 arrivals as an
+engineering tolerance before the panel. It is not a contractual
+service level. We resample paired seeds 10,000 times and require
+the fifth percentile of the bootstrap means to exceed $-1$.
+The simulation repeats this calculation on 30 seeds with all
+twelve conditions equally weighted. Follow-up panels are
+exploratory, with no multiplicity correction. We do not pool
+seeds across experiments with different durations.
+
+\section{Calendar Experiments}
+\input{tabmain}
+\input{tabsteps}
+The calendar study includes 39 methods, or 13,478,400 application
+evaluations in the main grid. Plain surnames denote adaptations,
+-F adds only a timely route fallback and + uses the legacy enhanced
+framework. Swift-D removes duplication and Swift-BG disables
+background fills. The gap between an original preference and its
+fallback dwarfs the gap between Swift and Shared. This makes the
+adapter a material part of the comparison. In particular, the
+enhanced Amadeo policy exchanges fewer bytes than either proposed
+search policy. Total decision P99 includes work outside the
+placement timer, notably He's slot-level solver.
+
+Swift achieves 94.85\% compared with 94.74\% for Shared. The
+one-sided lower bound is $+0.090$ points. Average planning
+cost drops from 27.84 to 14.82 microseconds per arrival.
+Service work increases from 1,991 to 2,006 MC. Gains in controller
+time therefore should not be attributed to less worker computation.
+The original longer adaptive search attains 95.02\% at 36.40
+microseconds per arrival.
+
+\input{tabsens}
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/checks.pdf}
+\caption{Burst sensitivity to paid query work. Shared and Swift
+nearly overlap. Line segments connect the three measured levels.}
+\end{figure}
+A separate sensitivity grid reuses twelve seeds at 10 and
+25 Mb/s for the concentrated arrival pattern. Increasing the
+check from 1 to 25 MC reduces Swift's score from 88.06 to
+82.63\%. At 5 MC, varying the probability of a reusable version
+from zero to 0.95 changes it from 74.02 to 92.29\%.
+HEFT skips checks and cannot exploit repeated keys. It serves
+as a negative control. The legacy enhancements retain their
+internal decision parameters when the physical query price changes.
+
+\section{Measured Workloads}
+Each worker receives actual 64 KiB input chunks from a corpus
+of 52 log fragments and runs bzip2 at level one. The controller
+checks returned bytes against reference compressions. Seven
+measurements per key give median local costs. A version check
+uses five CRC passes. Identity depends on the immutable version
+index, not the CRC alone. The controller runs a nonpreemptive
+priority queue for checks and uses paced socket transfers.
+Each draw favors sixteen hot keys with probability 0.78. The
+hot set shifts halfway through a stream. Deadlines equal 1.7,
+2.1 or 2.5 times calibrated local work on the ten-worker host.
+
+We include two paper-derived scheduling controls in every
+execution panel. H-rank uses the largest mean compute-plus-return
+rank of a branch to order whole jobs. Z-LPT estimates a virtual
+makespan by list scheduling long blocks first and serves shorter
+estimated jobs first. Both then use earliest delivery and the
+same shared checks and admission. These are order-only projections
+of HEFT and Zhu. The continuous share optimizer, full retention
+cycle and topology-specific placement do not run on these workers.
+We restrict full adapter comparisons to the calendar experiment.
+
+\subsection{Primary local comparison}
+\input{tablocal}\input{tabcostlocal}
+The primary sample contains 64,000 application evaluations in
+20-batch streams, with randomized policy order. Swift saves
+53.9\% of planning time but delivers 0.56 points fewer than
+Shared. Its one-sided lower bound of $-1.91$ fails the specified
+margin. The two-sided interval is $[-2.13,1.10]$. We cannot
+claim noninferiority or superiority. The simulator's success
+does not predict the result of the measured test. In particular,
+the planner can stop at an on-time nominal plan with little
+slack left for controller overhead or service variation.
+\input{follow}
+
+\subsection{Relayed remote execution}
+\input{tabremote}
+\input{tabsustain}\input{tabcostsustain}
+The two hosts did not accept a direct SSH connection from each
+other during the experiment. We retained two persistent SSH
+sessions through a relay. We transmit a compressed catalogue once,
+retain the uncompressed input in remote process memory, and send
+a one-byte index per invocation after setup. Swift-raw instead
+sends 65,536 bytes per invocation. Both pay for the same fresh remote
+computation and return the complete compressed result. The remote
+process stores no answer cache. Logical station transfers remain
+separately rate limited. A common multiplier for remote time starts
+at twelve times nominal local service and tracks observed round
+trips with gain 0.2. The controller uses deadlines of 90, 120
+and 150 ms for both paths.
+
+Eight seeds with 25 batches at each rate give 16,000 application
+evaluations. The independent continuous panel has one 30 s
+arrival stream per policy at 32 Mb/s. It is descriptive. The
+one-time catalogue transfer uses 1,073,298 bytes and takes
+0.41 and 0.44 s in the two panels. Setup precedes timed arrivals.
+With four bytes of framing on both paths, the initial traffic
+cost is recovered after
+$\lceil 1073298/(65536-1)\rceil=17$ remote calls, assuming
+no invalidation. The memory requirement is 3.25 MiB. This
+optimization requires stable inputs and access rights. Fresh
+sensor data cannot be assumed present at the worker.
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/rpcs.pdf}
+\caption{Fraction of opened compression operations executed
+remotely during continuous service. Hits and joins are excluded.}
+\end{figure}
+In continuous execution, staging raises Swift's remote share
+from 2.34 to 3.80\% and its delivery rate from 43.59 to
+51.79\%. Shared delivers 52.58\% at nearly the same remote
+share. Swift attempts 4.73 plans per batch under overload,
+exceeding Shared's four. Its planning cost rises to 247 versus
+219 microseconds per batch. Staging helps both methods and
+does not establish a scheduling advantage.
+
+\section{Generalization to Build Dependencies}
+\input{tabci}
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/ci.pdf}
+\caption{Daily completion fractions on eligible Firefox CI days.
+Overlapping points indicate similar rates. Calendar gaps are omitted.}
+\end{figure}
+We replay archived Firefox CI task metadata from November 1--21
+and December 1--21, 2026. The sample covers 5,871 and 5,752
+completed single-run tasks with valid timestamps and explicit
+artifact references. December 13 has no eligible records.
+The replay retains scheduling time, absolute deadline, measured
+duration and internal dependencies. Each month starts cold.
+We model artifact transfer at one second from a peer and four
+from origin, with a shared link and five milliseconds per
+directory reference. We vary workers between four and ten and
+cache slots between 64 and 256. This is a projection of the
+ordering decision. Tasks consume shared build products rather
+than substitutable computation outputs.
+
+For the first sixteen deadline-ordered ready jobs, each trial
+projects a serial queue using past mean service by input count,
+initialized with one 1,200 s observation. We maximize predicted
+timely completions, breaking ties by cumulative completion time.
+Swift tests EDF first and stops on full predicted coverage.
+Its last order uses predicted service plus four seconds per input.
+Shared uses all four basic orders. We dispatch only the head to
+an idle worker minimizing observed input preparation cost. All
+orders use the same two-timescale cache. H-rank and Z-short
+reduce to decreasing and increasing predicted work for this
+single-stage projection.
+
+At four workers and 64 slots Swift averages 98.56\% across
+days and Shared 98.77\%. Mean daily P95 response is lower
+for Swift, while mean response is higher. With ten workers
+all methods achieve 100\%. Recorded completion is a selection
+criterion, so this study cannot estimate the production failure
+rate. The archive was used in earlier development and is not
+a prospective holdout.
