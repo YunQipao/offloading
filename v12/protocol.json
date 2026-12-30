@@ -1,0 +1,65 @@
+{
+  "control": "Live. All arms use admission, finite original timeout and nonpreemptive query priority unless FIFO. direct = static local, online = load-sensitive Direct; remote link updated for every arm. shared = static Direct with coalesced version checks. lite = shared checks, static admission, 1-3 trials, positive residual tie within same set. old = load-sensitive AR. No post hoc deletion.",
+  "long": {
+    "seed": 52300,
+    "count": 2,
+    "batches": 3000,
+    "rates": [
+      32
+    ],
+    "arms": "lite direct shared"
+  },
+  "remote": {
+    "seed": 52200,
+    "count": 12,
+    "batches": 30,
+    "rates": [
+      32,
+      120
+    ],
+    "arms": "lite direct shared online"
+  },
+  "local": {
+    "seed": 52100,
+    "count": 20,
+    "batches": 30,
+    "rates": [
+      32,
+      120
+    ],
+    "arms": "lite direct shared online old one norisk fifo nocopy"
+  },
+  "sim": {
+    "seed": 52000,
+    "count": 30,
+    "rates": [
+      2,
+      6,
+      0,
+      -4
+    ],
+    "bw": [
+      10,
+      25,
+      100
+    ],
+    "frames": 16
+  },
+  "analysis": "Paired by seed, 10000 bootstrap means rng=52700, equal weight per condition. Compare lite-direct and lite-shared. Long streams descriptive only.",
+  "confirm": {
+    "seed": 52400,
+    "count": 20,
+    "batches": 30,
+    "rates": [
+      32,
+      120
+    ],
+    "arms": "lite one direct shared",
+    "note": "Added after local results. Same ten-worker profiles. Independently repeat the strong single-pass control, no pooling."
+  },
+  "transport": {
+    "seconds": 120,
+    "window": 4,
+    "note": "Separate work-conserving path diagnostic added after long traces showed sparse RPCs."
+  }
+}

@@ -1,0 +1,10 @@
+arm,ref,offered,rejected_then_success,reverse,rescued,lost
+lite,direct,5760,383,628,973,638
+lite,shared,5760,368,526,863,618
+direct,lite,5760,628,383,638,973
+direct,shared,5760,429,322,621,711
+shared,direct,5760,322,429,711,621
+shared,lite,5760,526,368,618,863
+online,direct,5760,269,457,778,476
+online,lite,5760,563,495,805,838
+online,shared,5760,409,513,875,663

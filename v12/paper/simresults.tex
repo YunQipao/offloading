@@ -1,0 +1,113 @@
+\section{Calendar Results}\label{sec:results}
+\begin{table}[t]
+\centering
+\caption{Policy adaptations and cumulative enhancements. All
+entries are percentages of offered applications delivered on time.}
+\label{tab:tiers}
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Decision rule & He & Zhu & Amadeo\\
+\midrule
+Adapted &46.98&54.29&59.60\\
+Fallback alone &84.06&83.92&85.11\\
+\midrule
+Adapted + admission &61.33&63.55&73.75\\
+Then pending reuse &63.38&63.62&73.75\\
+Then duplication &63.66&63.70&74.37\\
+Then fallback &90.57&89.95&91.91\\
+\midrule
+Legacy common framework &93.55&90.67&93.14\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{How the adapter changes the comparison}
+Table~\ref{tab:tiers} reports the first two layers. The matched
+HEFT and EDF-EFT controls deliver 67.88\% and 83.59\%.
+A single intervention, allowing a preferred assignment that would
+miss to yield to a feasible route, adds 37.08, 29.62 and 25.51
+points to the three adaptations. This comparison holds predictive
+admission and additional duplication off. The largest gaps are
+therefore especially sensitive to the semantics of a late assignment.
+Amadeo already reuses pending work. Adding this capability again
+does not change its score.
+
+For the three decision-preserving policies we recorded 19,440
+He slot solves with no instability reports, 1,463,371 invocations
+of the Zhu retention solver, and 2,269,063 Amadeo placement
+proposals. All of the latter found a candidate. These checks
+establish execution of the optimization paths. They cannot ensure
+that the changed physical model preserves the original objectives.
+
+Lite exceeds the three legacy endpoints by 1.38, 4.25 and
+1.78 points, respectively. Amadeo's enhanced placement uses
+495 kB per arrival, compared with 798 kB for Lite. A system
+charging for transferred bytes may prefer that trade-off.
+
+\begin{table}[t]
+\centering
+\caption{Matched scheduling and removal tests. Planning time
+is per arrival. P99 is the mean of stream-level batch decision
+percentiles. Both times are in microseconds. CPU work is in MC.}
+\label{tab:cost}
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Policy & Timely (\%) & Plan & P99 & CPU\\
+\midrule
+Input order &89.78&7.62&166&1930\\
+EDF, separate reads &94.41&8.14&181&2011\\
+EDF, shared reads &94.62&8.21&187&1998\\
+Direct &94.69&27.88&436&2008\\
+Shared &94.89&27.79&443&1994\\
+AR &95.15&36.51&717&2029\\
+Lite &94.92&11.64&275&2010\\
+\midrule
+Separate reads &94.71&11.76&274&2024\\
+No admission &92.68&10.19&225&2088\\
+No duplicate &94.60&11.75&277&2002\\
+No pending reuse &94.31&10.47&264&2112\\
+No cache &92.23&13.45&241&2651\\
+No background fill &94.94&11.57&252&2009\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=.98\columnwidth]{figures/grid.pdf}
+\caption{Difference by logical rate and arrival pattern. Each
+cell averages 30 paired seeds. Values round to two decimals.}
+\label{fig:grid}
+\end{figure}
+
+\subsection{How much search is useful?}
+Lite uses 1.43 trials on average. Its 0.227-point gain over
+Direct has interval $[0.195,0.261]$. When both use coalesced
+reads the difference shrinks to 0.027 points $[0.006,0.048]$.
+This small residual cautions against attributing the full gain
+to search. Compared with AR, Lite loses 0.231 points
+$[0.201,0.261]$ and cuts planning time by 68.1\%.
+Compared with Direct it cuts planning by 58.2\%.
+These are controller savings. CPU service including queries
+increases by about 2.6 MC per job relative to Direct.
+
+Fig.~\ref{fig:grid} shows where to spend search time. A burst
+of twenty applications at 10 Mb/s yields a 1.23-point gain
+over Direct $[1.04,1.41]$. At the highest rate every absolute
+difference is below 0.004 points. A simple one-pass rule is a
+credible alternative when bandwidth is abundant.
+Lite's equal-condition average is 94.92\%. Pooling all jobs instead
+gives $324{,}988/345{,}600=94.04\%$ because high-volume conditions
+receive more weight.
+
+\subsection{What the removal tests identify}
+In Table~\ref{tab:cost}, removing admission costs 2.24 points
+and removing caching and checks costs 2.69. Removing the
+duplicate option costs 0.33 points. Turning off pending reuse
+as well costs another 0.29 points and raises mean work by
+about 111 MC. Coalescing paid checks raises delivery by 0.21 points
+under fixed Lite scheduling. Disabling background fills changes
+the score by only $+0.02$ points. These effects are conditional
+on the other mechanisms. They should not be added to predict
+the result of a combined removal.

@@ -1,0 +1,124 @@
+\section{Experimental Design}\label{sec:design}
+We ask four questions. What changes when only the physical resource
+model is shared? How much of the gap survives common enhancements?
+What work does each component save? Do the gains persist when real
+service times differ from the planning calendar?
+
+\subsection{Paired simulation}
+We simulate ten heterogeneous stations. Each seed samples integer
+speeds from 3 to 7.5 GHz and uses rounded per-site ratios relative
+to 5 GHz. A job draws six to ten distinct blocks with 200--600
+million cycles (MC), 50 kB inputs, and 140--260 kB outputs. A block
+uses a shared version with probability 0.6 and an otherwise unique
+version. This parameter is not an observed hit rate. The shared
+catalogue has five classes and 25 keys per class. Popularity shifts
+every 24 seconds. Deadlines are the arrival time plus 1.1, 1.5 or
+1.9 times the full local processing time. Inputs, versions, sites
+and deadlines are generated before any policy runs.
+
+\begin{table}[t]
+\centering
+\caption{Matched environments. A column defines a separate study.}
+\label{tab:design}
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Parameter & Calendar & Local & Hybrid\\
+\midrule
+Stations & 10 & 10 & $3+1$\\
+Batch period (ms) & 400 & 20 & 20\\
+Jobs per batch & 0--20 & 8 & 8\\
+Blocks per job & 6--10 & 4 & 4\\
+Cache (kB/site) & 3600 & 96 & 96\\
+Write period (ms) & 6000 & 120 & 120\\
+Lifetime (ms) & 24000 & 240 & 240\\
+Lookup window (ms) & 40 & 40 & 40\\
+Logical rate (Mb/s) & 10/25/100 & 32/120 & 32/120\\
+Short-panel seeds & 30 & 20 & 12\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The four five-batch patterns are constant two, constant six,
+$(12,2,2,2,2)$ and $(20,0,0,0,0)$. Together with the three rates
+they give twelve conditions per seed. One-way propagation is
+15 ms. A check costs 5 MC. The cache write allowance per period
+equals capacity. A background transfer must fit the first 120 ms
+of the frame and carry at most 288 kB. We score the final 96 s of
+each 108 s stream, yielding 345,600 offered jobs per policy.
+Resource accounting includes warm-up. Planning time is measured
+outside simulated time.
+
+\subsection{Three comparison layers}
+\textit{Policy-preserving adaptations.}
+HEFT~\cite{heft2002} orders independent branches by mean compute
+and return cost to a fixed join. EDF-EFT orders applications by
+deadline and blocks by decreasing work. Both use earliest delivery
+and have no cache or replication. All methods use the same stage
+expiry, unit costs, capacity and information limits. Without predictive
+admission a stage that has not started by expiry is skipped. An
+operation already in service incurs its full cost. Rejected jobs
+and expired jobs stay in the denominator.
+
+For He et al.~\cite{he2026} we use projected gradient updates with
+backtracking, sampled load routing, a search decision at the chosen
+site, and alternating cache placement. Samples are drawn from
+twelve past two-second slots. The solver optimizes continuous
+shares internally. The physical CPU serializes work, and placement
+targets become effective only through feasible writes. We preserve
+class identity even for private versions. Lookup rates use historical
+demand and current residency. No unpaid per-request hit is exposed.
+
+For Zhu et al.~\cite{zhu2026}, we recompute virtual longest-processing-time
+bounds, select a job, merge assigned keys and charge the retrieval
+test on its remaining keys. The packing horizon is recomputed after
+the read. We prefer the busiest bin that fits. The retention step
+uses scaled-value dynamic programming and a greedy completion at
+capacity pressure. We use frequency proxies and remaining lifetime.
+The full proactive refresh cycle is outside this adaptation.
+
+For Amadeo et al.~\cite{amadeo2024} we evaluate the effective rate
+$\lambda/(1+\lambda T)$, rank sites by communication cost, sort
+contenders in descending cost, and apply the strict delay test
+to the candidate being added. Multiple references at one destination
+count once per version in the distance vector. We use a finite pool
+with earliest delivery as a fallback for exhausted choices. Shared
+physical calendars replace the original topology. We do not rank the
+earlier learned transfer~\cite{chen2026} because its previous
+training traces did not establish stable convergence on this model.
+
+\textit{Enhancement.}
+We add admission, cross-batch pending reuse, conditional duplication
+and a route fallback in sequence. We also test fallback alone.
+It relaxes the preferred assignment if a timely route exists, subject
+to the active replication rules. A final legacy endpoint uses the
+previous common check and cache framework. This endpoint changes
+several mechanisms at once. Original-policy results measure adaptation
+to this environment and cannot be interpreted as scores reported by
+the authors.
+
+\textit{Removal and cost controls.}
+We compare against four-order Direct, Direct with shared reads,
+single-pass schedules, and the earlier adaptive replay (AR) with
+up to ten trials. Removal tests isolate lookup sharing, duplication,
+predictive admission, and cache operation. Turning off all pending
+reuse also disables the dependent duplication option. To isolate
+reuse, we compare that arm to reuse without duplication.
+We report CPU work per offered job, including paid queries. Planning
+cost excludes input generation and most maintenance. We also record
+the 99th percentile of total batch decision time in each stream.
+
+\subsection{Uncertainty and checks}
+We compute a fraction in each condition and average conditions
+equally within each seed. We resample paired seed differences
+10,000 times and report percentile intervals. The intervals are
+pointwise and exploratory. We randomize policy order within a matched
+input. We verify input fingerprints, calendar non-overlap, write
+credits, replica limits and per-application success counts.
+Small instances check the routing simplex, search-mode switches,
+dynamic dispatch and strict delay boundaries. Exhaustive enumeration
+of 256 nine-item knapsacks gives 248 exact solutions and a minimum
+observed value ratio of 0.975. This diagnostic establishes neither
+an approximation bound for Lite nor a full reproduction of any
+external system.
+\input{simresults}

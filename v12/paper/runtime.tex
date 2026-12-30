@@ -1,0 +1,118 @@
+\section{Execution on Real Workers}\label{sec:live}
+\subsection{What is measured}
+We form a repeatable workload from the first 52 disjoint 64 KiB
+chunks of concatenated, decompressed result logs. A worker executes
+bzip2 compression at level one. A lookup scans the bytes with five
+CRC passes. The immutable corpus index defines identity. The CRC
+only measures a verification step. We calibrate CPU costs with
+seven measurements per key, taking the median. Every returned
+result is checked byte for byte against a reference compression.
+The worker sees input bytes through interprocess communication
+and has no preloaded answer. We use one serial worker per logical
+site, a separate controller and paced socket transfers. Background
+fills can yield at 4 KiB boundaries.
+
+Each application requests four different keys. Each draw favors a
+sixteen-key set with probability 0.78. Halfway through a stream,
+the set shifts by ten positions. The short streams have 30 arrivals
+of eight applications each. On ten local workers, deadlines are
+1.7, 2.1 or 2.5 times the sum of calibrated block costs. On the
+hybrid setup the deadlines are 90, 120 or 150 ms. Applications
+within each experiment have matched keys, arrival times, sources
+and deadlines. We use a monotonic clock at the controller for
+issuing, waiting, planning and recording completion. A logical
+check may serve several consumers. We independently verify that
+physical check counts equal the number of distinct keys per
+batch for all coalescing policies.
+
+In the hybrid setup three compression workers are local and one
+uses a remote process. Two persistent SSH sessions forward the
+payload through a separate relay. A remote execution sends
+65,536 bytes, waits for the compressed output and charges the
+measured round trip. The remote multiplier starts at 12 times
+nominal local service. Its update uses a gain of 0.2 and clips
+observed ratios to $[3,50]$. All hybrid policies use this mechanism.
+Logical uploads and returns retain their own rate limits. The
+remote execution leg adds transport cost beyond the logical links.
+We report the bytes separately. The hybrid test uses two physical hosts and an intermediate relay.
+
+\subsection{Controls and interpretation}
+Direct uses four orders and static local calibration. Online uses
+the same four orders with load-sensitive local estimates in both
+the queue projection and admission test. Shared is Direct with one
+read per version per batch. AR uses the older search with the
+load-sensitive estimate. All but the FIFO removal prioritize checks.
+Comparing Online to Direct probes the effect of the local forecast.
+Comparing Shared to Direct isolates query sharing. Comparing Lite
+to Shared tests bounded search with the same read policy.
+
+\input{localresults}
+
+\subsection{Hybrid replication}
+The short-stream panel contains 23,040 application evaluations
+over 12 new seeds across both rates. We verified 51,716 accepted
+blocks. The controller sent 206 remote requests, totaling
+13.50 MB of input and 3.66 MB of returned payload. Lite gained
+5.82 points over Direct, with interval $[-6.20,16.56]$.
+The paired difference from Shared was 4.25 points with interval
+$[-7.83,16.88]$. Both include substantial losses as well as gains.
+The sign changes across logical rates. The Lite minus Direct
+estimates are $-4.83$ points at 32 Mb/s and $+16.46$ at 120 Mb/s,
+with respective intervals $[-14.62,2.88]$ and $[-4.17,36.39]$.
+Neither contrast identifies a reliable rate threshold.
+A long round trip can occupy the remote worker past several new
+arrivals. We thus report sustained service separately.
+
+\begin{table}[t]
+\centering
+\caption{Real hybrid execution. Rates use all arrivals. Time is
+mean planning cost in microseconds per batch.}
+\label{tab:hybrid}
+\footnotesize
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Stream & Policy & Timely & Reject & Late & Time\\
+\midrule
+Short & Online &47.22&43.92&8.85&228\\
+ & Direct &41.98&45.99&12.03&224\\
+ & Shared &43.54&43.75&12.71&217\\
+ & Lite &47.80&41.88&10.33&167\\
+\midrule
+Long & Direct &46.48&35.61&17.91&215\\
+ & Shared &47.07&35.14&17.79&214\\
+ & Lite &46.80&36.51&16.70&172\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/windows.pdf}
+\caption{Average delivery in nonoverlapping five-second windows.
+Each point averages the same window of two sustained traces.
+The hot set shifts at 30 seconds.}
+\label{fig:windows}
+\end{figure}
+
+\subsection{Continuous service and remote utilization}
+We ran all three policies for two distinct 60 s arrival streams
+at 32 Mb/s. Each processed 48,000 offered applications in total.
+All six streams drained in less than 60.13 s from the first arrival.
+We verified 370,056 delivered blocks. Fig.~\ref{fig:windows}
+shows variation within each trace. Lite delivered 154 more jobs
+than Direct but 130 fewer than Shared. Mean planning cost fell by
+19.8\% relative to Direct. The sum of measured directory, planning,
+write and refresh timers fell from 967 to 854 microseconds per batch.
+This partial accounting excludes event-loop and operating-system
+work. Worker CPU cost was 6.51 ms per arrival for Lite, 6.54 for
+Direct and 6.39 for Shared. The planning improvement therefore
+cannot be reported as an equivalent system-wide saving.
+
+Each 60 s execution issued only four remote compressions. Mean
+remote residence time across arms was much greater than the longest
+150 ms deadline. The controller learned to avoid this lane.
+Consequently, 144,000 application evaluations across the three
+policies represent a sustained controller test with very sparse
+remote execution. They provide little evidence about scheduling
+when both hosts remain continuously useful.
+\input{transport}

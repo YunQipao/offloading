@@ -1,0 +1,96 @@
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{A}{n} edge application can miss its deadline even when every
+result it needs is already cached. Consider two applications that process
+the same version of a camera frame. They can share a feature extraction
+step if the inputs, model, and preprocessing agree. One application may
+also need an independent result before it can issue an alert. A cached
+feature at another station saves computation, yet fetching it can occupy
+the receiving interface just when the second result is ready. The
+decision to reuse a result therefore affects which other results can
+arrive in time.
+
+\begin{table}[!b]
+\centering
+\caption{A job with two remote cache hits and 170\,ms of slack. Each
+transfer incurs 15\,ms of propagation after serialization.}
+\label{tab:example}
+\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Block & Local CPU & Receive time & Arrival if sent first\\
+\midrule
+$A$ & 120\,ms & 80\,ms & 95\,ms\\
+$B$ & 190\,ms & 110\,ms & 125\,ms\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:example} isolates the conflict. Suppose the local CPU
+and receive port are idle after lookup. Two remote sites hold the
+results, and no alternative worker can finish before the deadline.
+Fetching $A$ saves 25\,ms over computing it locally. If $A$ takes the
+first receive interval, however, the earliest remote arrival of $B$ is
+$80+110+15=205$\,ms. Computing $B$ locally also misses the
+deadline. Computing $A$ locally while fetching $B$ delivers the whole
+job in 125\,ms. A policy that always takes the earliest result for the
+block it sees first can thus lose a feasible job. The example also
+explains why a comparison against a single fixed block order can
+overstate the contribution of a new scheduler.
+
+Several recent approaches address parts of this decision. Edge systems
+can adapt offloading and scheduling to application requirements
+\cite{slam2025}, manage transmission and processing queues to limit
+delay violations~\cite{dong2025}, or place reusable results to reduce
+processing and storage costs~\cite{zhu2026}. Optimizing the paths of
+both input data and computed results can account for congestion on both
+legs~\cite{zhang2026}. Our question is what a scheduler should reserve
+\emph{now} when an offered job earns one unit of value only if every
+required output reaches its destination by a common deadline.
+
+Two costs can erase the benefit of finding a better plan.
+First, requests waiting for the same directory answer can occupy the
+workers needed to produce missing blocks. Second, a controller that
+inflates every service time during a transient burst can decline jobs
+that a nominal schedule would attempt. Even an accurate estimate of
+the duration of a running block need not predict the marginal value
+of admitting a job. A useful intervention should account for both
+costs and survive comparison with a simple scheduler given the same
+information.
+
+We study an online scheduler called Lite. A shared version check
+releases multiple consumers, subject to an explicit timeout.
+The scheduler builds a nominal plan in deadline order and tests at
+most two additional schedules. It isolates predictions of local
+slowdown from feasibility decisions. A forecast may choose between
+routes serving exactly the same applications. A remote service
+estimate still tracks the transport path. The design addresses
+local over-rejection without assuming that a remote round trip is
+as fast as a local computation.
+
+Our contributions are threefold.
+\begin{itemize}
+\item We formulate a paid directory read as a schedulable operation
+with multiple dependents. We identify when sharing saves CPU work
+and give a counterexample to a blanket latency guarantee.
+\item We integrate admission, version reuse, selective replication,
+and two-ended transfer reservations in a bounded planning rule.
+We establish a capacity certificate, a conditional guarantee on
+forecast-induced changes, and the cost of a decision.
+\item We separate policy adaptation, enhancement and removal experiments.
+We compare against Direct with and without shared reads, match
+individual arrivals across executions, and report CPU and controller
+costs alongside timely delivery. The two-host study tests sustained
+service with real payloads and a separate short-stream replication.
+\end{itemize}
+The study concerns deterministic blocks with visible version identifiers.
+The measurements use a controlled compression workload. The deadline
+and popularity processes are experimental inputs.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.98\columnwidth]{figures/flow.pdf}
+\caption{Shared verification and bounded planning. A single
+version descriptor may represent requests from several applications.}
+\label{fig:flow}
+\end{figure}

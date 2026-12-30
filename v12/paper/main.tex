@@ -1,0 +1,43 @@
+% Anonymous technical manuscript. Build instructions are in README.md.
+\RequirePackage[T1]{fontenc}
+\documentclass[journal,compsoc]{IEEEtran}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow,tabularx,graphicx,xcolor}
+\usepackage{algpseudocode}
+\usepackage[nocompress]{cite}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={},pdftitle={Query Sharing and Bounded Search for Deadline-Aware Edge Offloading}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\hyphenation{off-load-ing re-com-pu-ta-tion sched-ul-ing}
+\begin{document}
+\title{Query Sharing and Bounded Search for Deadline-Aware Edge Offloading}
+\author{Anonymous Authors}
+\markboth{Anonymous manuscript for review}{Deadline-Aware Edge Offloading}
+\IEEEtitleabstractindextext{%
+\begin{abstract}
+\input{abstract}
+\end{abstract}
+\begin{IEEEkeywords}
+Mobile edge computing, computation reuse, admission control, task offloading, deadline scheduling.
+\end{IEEEkeywords}}
+\maketitle
+\IEEEdisplaynontitleabstractindextext
+\IEEEpeerreviewmaketitle
+
+\input{introduction}
+\input{related}
+\input{method}
+\input{evaluation}
+\input{runtime}
+\input{conclusion}
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}

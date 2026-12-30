@@ -1,0 +1,30 @@
+\subsection{Independent local repeat}
+The strong one-pass result prompted an additional comparison
+with fresh calibration and 20 new seeds. We held arrival and
+rate settings fixed, changed the run-order seed, and included
+the same four static-admission policies. The new sample contains
+38,400 application evaluations. Table~\ref{tab:repeat} gives
+the results separately to avoid selecting and pooling a winner.
+
+\begin{table}[t]
+\centering
+\caption{Independent local repeat. Intervals are paired
+percentage-point differences relative to Direct.}
+\label{tab:repeat}
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Rule & Timely (\%) & Difference [95\% interval] & $\mu$s/batch\\
+\midrule
+Direct &86.48& --- &327\\
+Shared &87.89&$1.41~[0.23,2.63]$&327\\
+One pass &87.59&$1.11~[-0.25,2.44]$&119\\
+Lite &87.64&$1.16~[-0.45,2.75]$&129\\
+\bottomrule
+\end{tabular}
+\end{table}
+Lite differed from Shared by $-0.25$ points $[-2.02,1.42]$.
+One pass differed from Lite by $-0.04$ points $[-1.72,1.69]$.
+The order of these methods changes across samples. The time
+saved relative to Direct is reproducible. Neither superiority
+nor noninferiority in delivery follows from overlapping intervals.

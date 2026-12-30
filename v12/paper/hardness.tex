@@ -1,0 +1,28 @@
+\begin{theorem}
+When the number of stations is part of the input, deciding whether
+a single batch admits all jobs is strongly NP-hard even with
+identical stations and unit serialization times in both directions.
+\end{theorem}
+\begin{proof}
+Take a 3-Partition instance~\cite{garey1979} with $n=3m$ positive
+integers $a_i$ totaling $mB_0$, each strictly between $B_0/4$ and
+$B_0/2$. Use $m$ stations and $n$ single-block jobs released at
+time zero at the same ingress. There are no hits or shared keys.
+Each remote leg has unit serialization and a fixed nonnegative
+integer propagation time $\ell$. Put $H=2n+2\ell$ and $M=H+1$.
+A block needs $Ma_i$ units of service at any station. Set every
+deadline to $MB_0+H$.
+
+Given a partition, serialize all remote uploads, wait for propagation,
+execute each triple on its assigned processor and then serialize all
+required returns. This fits the deadline even at the common ingress.
+Conversely, a station serving items of total size at least $B_0+1$
+would require more CPU time than the full window. Every station
+must therefore receive exactly $B_0$ by conservation. The strict
+size bounds force three items per station. Scaling is polynomial
+even for the bounded-number restriction of 3-Partition.
+\end{proof}
+The reduction uses an empty directory with checks disabled.
+It concerns the general optimization problem with variable $N$.
+It gives no lower bound on the performance of a particular policy
+in our fixed-size experiments.
