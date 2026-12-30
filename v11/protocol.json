@@ -1,0 +1,47 @@
+{
+  "unit": "seed. equal weight within seed, paired 10000 percentile bootstrap, RNG 51877. reject and late jobs count as failures; no multiplicity adjustment.",
+  "live": {
+    "start": 51100,
+    "seeds": 20,
+    "batches": 25,
+    "mbps": [
+      32,
+      120
+    ],
+    "arms": "full fifo cold pooled median nocopy nogroup direct edf greedy cap",
+    "contrast": "full vs direct. Also compare each removal against full. cap allows checks to bypass a waiting compute for at most one batch period."
+  },
+  "sim": {
+    "start": 51200,
+    "seeds": 30,
+    "rates": [
+      2,
+      6,
+      0,
+      -4
+    ],
+    "mbps": [
+      10,
+      25,
+      100
+    ],
+    "frames": 16,
+    "share": 60,
+    "input": 50,
+    "primary": "AR versus HEFT, EDF-EFT, He, Zhu, Amadeo with native choices only, static service calendar. No DGMA. Preserve v10 separately.",
+    "enhanced": "Add admission, then cross-batch sharing, then duplicate, then v10 fallback. Also isolated additions. Flag non-identifiable effects.",
+    "alternatives": "matched EDF greedy, LPT, dynamic order, merging and packing, controller/cache alternatives. Exploratory."
+  },
+  "verify": {
+    "start": 51300,
+    "seeds": 20,
+    "batches": 25,
+    "mbps": [
+      32,
+      120
+    ],
+    "arms": "full cold pooled direct simple",
+    "contrast": "After inspecting live, independently repeat prediction alternatives and Direct. simple = Direct using fixed calibration. Exploratory."
+  },
+  "extra": "Exploratory paired mechanisms on the same simulation streams. Eager copying, late-only copying, fixed 10% reserve and EFT fallback alone."
+}
