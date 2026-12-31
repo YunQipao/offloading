@@ -1,0 +1,66 @@
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{A}{n} edge application can miss its deadline even when every
+result it needs is already cached. Consider two applications that process
+the same version of a camera frame. They can share a feature extraction
+step if the inputs, model, and preprocessing agree. One application may
+also need an independent result before it can issue an alert. A cached
+feature at another station saves computation, yet fetching it can occupy
+the receiving interface just when the second result is ready. The
+decision to reuse a result therefore affects which other results can
+arrive in time.
+
+\begin{table}[!b]
+\centering
+\caption{A job with two remote cache hits and 170\,ms of slack. Each
+transfer incurs 15\,ms of propagation after serialization.}
+\label{tab:example}
+\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Block & Local CPU & Receive time & Arrival if sent first\\
+\midrule
+$A$ & 120\,ms & 80\,ms & 95\,ms\\
+$B$ & 190\,ms & 110\,ms & 125\,ms\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:example} isolates the conflict. Suppose the local CPU
+and receive port are idle after lookup. Two remote sites hold the
+results, and no alternative worker can finish before the deadline.
+Fetching $A$ saves 25\,ms over computing it locally. If $A$ takes the
+first receive interval, however, the earliest remote arrival of $B$ is
+$80+110+15=205$\,ms. Computing $B$ locally also misses the
+deadline. Computing $A$ locally while fetching $B$ delivers the whole
+job in 125\,ms. A policy that always takes the earliest result for the
+block it sees first can thus lose a feasible job. The example also
+explains why a comparison against a single fixed block order can
+overstate the contribution of a new scheduler.
+
+Several recent approaches address parts of this decision. Edge systems
+can adapt offloading and scheduling to application requirements
+\cite{slam2025}, manage transmission and processing queues to limit
+delay violations~\cite{dong2025}, or place reusable results to reduce
+processing and storage costs~\cite{zhu2026}. Optimizing the paths of
+both input data and computed results can account for congestion on both
+legs~\cite{zhang2026}. Our question is what a scheduler should reserve
+\emph{now} when an offered job earns one unit of value only if every
+required output reaches its destination by a common deadline.
+
+Our policy, Swift, pays once for a verified version within a
+batch and uses a bounded search to choose among cache transfers,
+pending results and new executions. The planner stops on full
+admission. Otherwise, it tests all four orders of a shared-query
+Direct baseline and a fifth order that favors feasible local work.
+We show when stopping preserves the current delivery count and
+why that result need not extend to later arrivals. We also derive
+a route pruning rule for the four-order baseline.
+
+We evaluate the scheduler by paired discrete-event simulation.
+We separate adaptations of prior methods from changes to their
+decision rules. In particular, the ability to leave a preferred
+station when it would miss a deadline accounts for a substantial
+fraction of the apparent advantage over the adaptations. We
+report the resulting service and communication costs alongside
+the controller time saved by early stopping.

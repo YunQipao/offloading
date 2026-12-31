@@ -1,3 +1,5 @@
+旧版仅保留模拟研究和算法源码。执行实验数据已撤出，旧版完整验证与论文构建依赖已撤出的文件。请使用 v14 的统计和稿件。
+
 # Building the anonymous TMC manuscript
 
 The source uses the IEEEtran Computer Society journal layout in two columns. The manuscript is an anonymous research draft. The running header deliberately contains no volume, issue, publication date, article identifier, or institutional affiliation.

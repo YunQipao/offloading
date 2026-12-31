@@ -69,28 +69,3 @@ local over-rejection without assuming that a remote round trip is
 as fast as a local computation.
 
 Our contributions are threefold.
-\begin{itemize}
-\item We formulate a paid directory read as a schedulable operation
-with multiple dependents. We identify when sharing saves CPU work
-and give a counterexample to a blanket latency guarantee.
-\item We integrate admission, version reuse, selective replication,
-and two-ended transfer reservations in a bounded planning rule.
-We establish a capacity certificate, a conditional guarantee on
-forecast-induced changes, and the cost of a decision.
-\item We separate policy adaptation, enhancement and removal experiments.
-We compare against Direct with and without shared reads, match
-individual arrivals across executions, and report CPU and controller
-costs alongside timely delivery. The two-host study tests sustained
-service with real payloads and a separate short-stream replication.
-\end{itemize}
-The study concerns deterministic blocks with visible version identifiers.
-The measurements use a controlled compression workload. The deadline
-and popularity processes are experimental inputs.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=.98\columnwidth]{figures/flow.pdf}
-\caption{Shared verification and bounded planning. A single
-version descriptor may represent requests from several applications.}
-\label{fig:flow}
-\end{figure}

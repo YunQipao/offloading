@@ -1,14 +1,1 @@
-\subsection{Independent path diagnostic}
-After observing the sparse use of the remote lane, we kept up to
-four requests in flight for 120 s on the same relayed route.
-Each carried an actual input block. The remote endpoint compressed
-it and the controller compared every returned byte with its local
-reference. We verified 294 responses over 120.65 s including
-drain. The input and output totals were 19.27 and 5.20 MB.
-Throughput was 2.44 blocks/s. Median and 95th-percentile elapsed
-times from submission to receipt were 1.55 and 2.41 s, while
-the remote process spent 14.57 ms of CPU per block on average.
-These elapsed times include window queueing, SSH and relay
-processing. They are not propagation delays. The stress test
-uses a different concurrency level from the scheduler. Its
-294 responses are excluded from all policy results.
+% Historical execution results withdrawn. See v14 for current simulation results.

@@ -1,3 +1,5 @@
+旧版仅保留模拟研究和算法源码。执行实验数据已撤出，旧版完整验证与论文构建依赖已撤出的文件。请使用 v14 的统计和稿件。
+
 # TOP2 v8　按时交付、补算与调度成本
 
 [中文结果与论文判断](REPORT.md) · [理论分析](docs/theory.md) · [16 条策略主表](results/tables/main_methods.csv) · [配对差](results/tables/main_paired.csv) · [逐场景结果](results/tables/main_cells.csv) · [预设协议](protocol.json)

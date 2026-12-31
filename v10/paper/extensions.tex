@@ -109,30 +109,3 @@ candidate's distance counts output bytes to remote consumers.
 The stability and delay tests protect earlier placements in the
 same batch. Proposed sites still need a feasible upload, CPU
 interval and return. This comparison has no unlimited cloud.
-
-\subsection{A separate two-host diagnostic}
-The two servers could not connect directly in our test. A relay
-forwards binary messages through two persistent SSH channels. The
-client holds the clock and checks every returned payload against
-a reference compression. First we isolate remote service using
-a local CPU lane and a serial remote lane. Sixteen seeds each
-generate forty 100\,ms batches of 18, 22 or 26 single-block jobs.
-Deadline budgets are 90, 125 or 160\,ms. Four policies run in
-random order on the same inputs. A local policy restricts jobs to
-the client. Static uses initial medians from 32 local and nine
-remote operations. Online direct uses the earliest predicted
-completion with exponential smoothing of weight 0.2 in two
-queue-depth bands separated at twelve outstanding jobs. A fourth
-policy may start a remote call early when local demand exceeds
-the batch interval and a deviation allowance fits. This early-call
-rule differs from the multi-block Guard policy.
-
-Across 56,256 offered positions the remote host performs 2,528
-compressions. The median remote round trip is 58.96\,ms and the
-95th percentile is 79.01\,ms. Local, static, online direct and
-early-call policies deliver 67.87\%, 86.41\%, 92.24\% and 88.65\%
-on time. The paired change for online direct versus static is
-$+5.83$ pp $[-1.23,15.99]$. Relative to local execution it is
-$+24.37$ pp $[14.13,35.79]$. The experiment establishes that
-the remote path can absorb real work, with substantial timing
-variation. This single-block diagnostic does not test reuse.

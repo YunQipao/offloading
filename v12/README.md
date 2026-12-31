@@ -1,6 +1,8 @@
+旧版仅保留模拟研究和算法源码。执行实验数据已撤出，旧版完整验证与论文构建依赖已撤出的文件。请使用 v14 的统计和稿件。
+
 # v12 · 共享付费查询与有限联合调度
 
-[结果与判断](REPORT.md) · [三篇参考算法核验](AUDIT.md) · [英文稿](paper/manuscript.pdf) · [实验参数](protocol.json) · [配对区间和分层表](results/tables/)
+[结果与判断](REPORT.md) · [三篇参考算法核验](AUDIT.md) · [实验参数](protocol.json) · [配对区间和分层表](results/tables/)
 
 本版通过源码生成方式沿用 v7 语料、v8 放置器、v9 调度及执行器、v10 预测和转发程序、v11 分层开关。需保留完整仓库。生成目录 bin 不入库。使用 Linux、GCC C++17、libbz2、zlib、Python 3.12、pandas 2.2 和 NumPy。请保留断言。纸稿使用 Tectonic 和 ReportLab，见 [编译办法](paper/README.md)。
 

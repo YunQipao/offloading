@@ -1,6 +1,8 @@
+旧版仅保留模拟研究和算法源码。执行实验数据已撤出，旧版完整验证与论文构建依赖已撤出的文件。请使用 v14 的统计和稿件。
+
 # v9 · 整项任务按时交付、双向链路预约与过载准入
 
-[结果解读与论文判断](REPORT.md) · [英文双栏稿](paper/manuscript.pdf) · [LaTeX 与编译](paper/README.md) · [文献核验](paper/READINGS.md) · [实机](live/README.md) · [DGMA](dgma/README.md)
+[结果解读与论文判断](REPORT.md) · [LaTeX 与编译](paper/README.md) · [文献核验](paper/READINGS.md) · [实机](live/README.md) · [DGMA](dgma/README.md)
 
 研究对象是一项必须收齐所有结果才能算成功的请求。一个远端缓存命中仍然可能因回传排队而超时。v9 在每次传输两端同时预约时间，按整项任务决定是否下发，分别测量开启分组、端口调度和局部重试的增量。主比较固定为 adaptive 对 direct。主结论不依赖强化学习。
 

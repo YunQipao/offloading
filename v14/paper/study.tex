@@ -1,0 +1,183 @@
+\section{Experimental Design}\label{sec:design}
+We ask four questions. What changes when only the physical resource
+model is shared? How much of the gap survives common enhancements?
+How much work do the variants consume? How do costs and deadlines respond to load and reuse?
+
+\subsection{Paired simulation}
+We simulate ten heterogeneous stations at 10, 25 and 100 Mb/s. Each has 3.6 MB of cache, a six-second write period and 24-second validity. Batches arrive every 400 ms. Each seed samples integer
+speeds from 3 to 7.5 GHz and uses rounded per-site ratios relative
+to 5 GHz. A job draws six to ten distinct blocks with 200--600
+million cycles (MC), 50 kB inputs, and 140--260 kB outputs. A block
+uses a shared version with probability 0.6 and an otherwise unique
+version. This parameter is not an observed hit rate. The shared
+catalogue has five classes and 25 keys per class. Popularity shifts
+every 24 seconds. Deadlines are the arrival time plus 1.1, 1.5 or
+1.9 times the full local processing time. Inputs, versions, sites
+and deadlines are generated before any policy runs.
+
+The four five-batch patterns are constant two, constant six,
+$(12,2,2,2,2)$ and $(20,0,0,0,0)$. Together with the three rates
+they give twelve conditions per seed. One-way propagation is
+15 ms. A check costs 5 MC. The cache write allowance per period
+equals capacity. A background transfer must fit the first 120 ms
+of the frame and carry at most 288 kB. We score the final 96 s of
+each 108 s stream, yielding 345,600 offered jobs per policy.
+Resource accounting includes warm-up. Planning time is measured
+outside simulated time.
+
+\subsection{Three comparison layers}
+\textit{Policy-preserving adaptations.}
+HEFT~\cite{heft2002} orders independent branches by mean compute
+and return cost to a fixed join. EDF-EFT orders applications by
+deadline and blocks by decreasing work. Both use earliest delivery
+and have no cache or replication. All methods use the same stage
+expiry, unit costs, capacity and information limits. Without predictive
+admission a stage that has not started by expiry is skipped. An
+operation already in service incurs its full cost. Rejected jobs
+and expired jobs stay in the denominator.
+
+For He et al.~\cite{he2026} we use projected gradient updates with
+backtracking, sampled load routing, a search decision at the chosen
+site, and alternating cache placement. Samples are drawn from
+twelve past two-second slots. The solver optimizes continuous
+shares internally. The physical CPU serializes work, and placement
+targets become effective only through feasible writes. We preserve
+class identity even for private versions. Lookup rates use historical
+demand and current residency. No unpaid per-request hit is exposed.
+
+For Zhu et al.~\cite{zhu2026}, we recompute virtual longest-processing-time
+bounds, select a job, merge assigned keys and charge the retrieval
+test on its remaining keys. The packing horizon is recomputed after
+the read. We prefer the busiest bin that fits. The retention step
+uses scaled-value dynamic programming and a greedy completion at
+capacity pressure. We use frequency proxies and remaining lifetime.
+The full proactive refresh cycle is outside this adaptation.
+
+For Amadeo et al.~\cite{amadeo2024} we evaluate the effective rate
+$\lambda/(1+\lambda T)$, rank sites by communication cost, sort
+contenders in descending cost, and apply the strict delay test
+to the candidate being added. Multiple references at one destination
+count once per version in the distance vector. We use a finite pool
+with earliest delivery as a fallback for exhausted choices. Shared
+physical calendars replace the original topology. We do not rank the
+earlier learned transfer~\cite{chen2026} because its previous
+training traces did not establish stable convergence on this model.
+
+\textit{Enhancement.}
+We add admission, cross-batch pending reuse, conditional duplication
+and a route fallback in sequence. We also test fallback alone.
+It relaxes the preferred assignment if a timely route exists, subject
+to the active replication rules. A final legacy endpoint uses the
+previous common check and cache framework. This endpoint changes
+several mechanisms at once. Original-policy results measure adaptation
+to this environment and cannot be interpreted as scores reported by
+the authors.
+
+\textit{Removal and cost controls.}
+We include four-order Direct with individual and shared
+checks, one-pass EDF, Lite and an earlier adaptive replay policy
+(AR). Separate ablations remove each Swift component. Removing
+pending reuse also removes the opportunity to duplicate.
+\subsection{Measurement and inference}
+Each of the 30 seeds contributes the equal-weight mean of twelve
+conditions. We report sample standard deviations across seeds.
+A row covers the same arrivals as its reference. Two-sided paired
+$t$ tests use the within-seed differences. We apply Holm correction
+jointly across alternatives and eight metrics in each reported
+panel, including the controller CPU time available in the supplement.
+Each sensitivity level and each source-specific enhancement ladder
+has its own family. An identically zero difference is assigned
+$p=1$. Intervals are pointwise. The tests are exploratory because
+these workloads informed the design.
+
+CPU time denotes simulated processor occupancy summed over
+stations, including checks and copies, per offered application.
+It excludes waiting. One MC takes 0.2 ms at the reference speed.
+Traffic counts each payload once. For each nonempty batch, we
+time planning and placement advice, including the He solver.
+Decision P99 also includes calendar updates and cache maintenance.
+We average stream percentiles. We measure elapsed time with a
+steady clock and separately log thread CPU time. Timing varies
+with host contention and is outside the simulated deadline clock.
+Six processes evaluate independent streams, with randomized policy
+order within each stream.
+
+\section{Results}
+\input{tabmain}
+\input{tabsteps}
+\subsection{What the adapters change}
+A suffix F relaxes the preferred route without adding admission.
+R adds timely rerouting after admission, pending sharing and
+duplication. Amadeo already allows pending sharing, so enabling
+it again has no effect. The three adaptations without admission
+cannot reject an application. They can still miss deadlines.
+Adding F alone raises their timely fractions to 83.83--84.96\%.
+This sensitivity limits comparisons using only the original
+placement preference.
+
+The legacy plus variants retain a preferred placement but use
+a different common framework. They check per reference, reuse
+pending work across batches, admit or undo a whole job, permit a
+second provider and use a timely alternative route. Completed
+jobs trigger destination writes on repeated use. A separate
+background path can fill missing versions. Zhu retains its
+packing and knapsack. He retains its solver but no longer gates
+each check. Amadeo uses a stricter protection rule for earlier
+assignments. None receives Swift's search. He+C also aligns
+the internal query price with the physical charge instead of
+the legacy 25 MC. These rows measure combinations of mechanisms.
+
+\subsection{Delivery and cost}
+Shared and Swift differ by 0.112 points in Swift's favor
+(95\% interval 0.085 to 0.139). This is a small gain even
+though the adjusted $p$ is below 0.001. Swift averages 2.01
+trials per batch against four, cutting mean planning time by
+35.4\%. AR delivers another 0.162 points over Swift at more
+than twice the planning time. Lite also remains competitive.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/work.pdf}
+\includegraphics[width=\columnwidth]{figures/wire.pdf}
+\caption{Work in millions of cycles and traffic in decimal kB per
+offered application. Copy work is less than one percent for each
+method shown. Small segments may be invisible at this scale.}
+\end{figure}
+
+Swift expends 1,972.54 MC on primary computation, 31.21 on
+checks and 2.42 on copies per arrival. A new computation that
+bypasses a cached result without an active provider counts as
+primary work. The independent demand is 3,193.89 MC. Swift's
+higher work than Shared coincides with a lower hit fraction
+(29.86 versus 30.24\%). Its return payloads alone account for
+678.26 of 791.19 kB. Compared with Amadeo+, Swift sends
+300.32 kB more for 1.81 additional points of timely delivery.
+The two policies have similar simulated CPU occupancy despite
+different cycle counts because station speeds differ.
+The traffic difference from Shared is not significant after
+adjustment. Swift is preferable only when the delivery and
+planning gains justify its resource use.
+
+\subsection{Component effects}
+\input{tabablation}
+Disabling caching and admission costs 2.76 and 1.80 points
+respectively in separate experiments. Replacing shared reads
+with per-reference checks costs 0.20 points. Disabling copies
+costs 0.32 points. The no-pending comparison includes both
+pending reuse and copies. Running all five trials instead of
+stopping early gains 0.029 points (adjusted $p=0.200$).
+Removing background fills saves traffic and changes delivery
+by only 0.011 points (adjusted $p=1$). Absence of significance
+does not imply equivalence.
+
+\subsection{Sensitivity}
+\input{tabsens}
+For bandwidth and arrival patterns we average over the other
+factor. For query and sharing sweeps we reuse twelve seeds at
+10 and 25 Mb/s under the burst pattern. The central settings
+are 5 MC and 60\% sharing. Increasing check cost to 25 MC
+reduces Swift's delivery by 4.24 points. Reducing sharing to
+zero costs 12.85 points. Both within-policy contrasts have
+adjusted $p<0.001$. At 100 Mb/s Swift reaches full delivery,
+leaving no room for further count gains. Neither this ceiling
+nor an assumed distribution of version identities establishes
+how often equivalent requests occur in production.

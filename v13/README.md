@@ -1,6 +1,8 @@
+旧版仅保留模拟研究和算法源码。执行实验数据已撤出，旧版完整验证与论文构建依赖已撤出的文件。请使用 v14 的统计和稿件。
+
 # v13 · 共享查询后的调度与远程执行
 
-[中文结论](REPORT.md) · [适配与证据范围](AUDIT.md) · [英文稿](paper/manuscript.pdf) · [数据表](results/tables/) · [参数](protocol.json)
+[中文结论](REPORT.md) · [适配与证据范围](AUDIT.md) · [数据表](results/tables/) · [参数](protocol.json)
 
 从完整仓库的 v13 目录运行。需要 Linux、GCC C++17、zlib、libbz2、Python 3.12、NumPy 和 pandas 2.2。沿用 v6–v12 的源码与 v7 压缩语料，保留断言。bash verify.sh 校验文件、编译仿真、测试剪枝、复算统计并核对文献键。单独汇总执行 python3 -B src/report.py。编译论文见 [说明](paper/README.md)。
 

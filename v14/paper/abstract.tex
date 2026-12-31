@@ -1,0 +1,14 @@
+A deadline-constrained edge job needs every output before it can
+finish. Sharing an existing result reduces computation but may
+block the return path of a different output. We jointly reserve
+input, computation and return intervals, charge verification once
+per successfully queried version in a batch, and allow a bounded
+second execution when waiting would cause a miss. The planner
+stops when a trial admits the entire batch. We prove a conditional
+delivery guarantee and evaluate 46 policies in paired discrete-event
+simulation. Swift delivers 94.85\% on time compared with 94.74\%
+for four-order shared-query Direct. Mean planning time falls from
+238 to 154 microseconds per nonempty batch. The gain comes with
+more processor work and no significant reduction in traffic.
+Enhancing published scheduling rules with timely rerouting
+substantially narrows the gap to the proposed method.

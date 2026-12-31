@@ -1,6 +1,8 @@
+旧版仅保留模拟研究和算法源码。执行实验数据已撤出，旧版完整验证与论文构建依赖已撤出的文件。请使用 v14 的统计和稿件。
+
 # v10 · 并发预测、查询等待和跨主机执行
 
-[中文报告](REPORT.md) · [TMC 英文稿](paper/manuscript.pdf) · [论文源文件](paper/) · [主协议与追加实验](protocol.json) · [仿真](results/tables/sim.csv) · [十进程](results/tables/measured.csv) · [两台主机](results/tables/multi.csv)
+[中文报告](REPORT.md) · [论文源文件](paper/) · [主协议与追加实验](protocol.json) · [仿真](results/tables/sim.csv) · [十进程](results/tables/measured.csv) · [两台主机](results/tables/multi.csv)
 
 ## 版本与核验
 
@@ -19,7 +21,6 @@
 | 实际发了多少数据 | [单块记录](results/bridge.csv.gz)、[跨机批次](results/multi/trials.csv)、[跨机长流](results/minutes/trials.csv) |
 | 计分和配对抽样 | [复算程序](src/analyze.py)、[汇总目录](results/tables/) |
 
-所有按时率和拒绝率的分母均为全部到达。主表先对相同种子内的条件等权平均，再按独立种子求平均。带 pairs 后缀的表格使用 arm 减 ref，按时率差是百分点，10,000 次种子重抽给出双侧 95% 逐项区间。逐窗口数据不可当独立重复。p95_ms 只计算交付作业。live 和 multi 的 network_kb 只含逻辑上传、回传和后台刷新，另有真实跨机净荷。负载运行时的 plan_us 单位为每批微秒，仿真 us 为每次到达的规划微秒。CPU 计费不包括整个系统，详细定义见正文。
 
 ## 重跑
 

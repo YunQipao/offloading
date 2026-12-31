@@ -1,7 +1,0 @@
-arm,ref,offered,rejected_then_success,reverse,rescued,lost
-lite,direct,48000,1143,1203,4659,4505
-lite,shared,48000,1253,1084,4546,4676
-direct,lite,48000,1203,1143,4505,4659
-direct,shared,48000,1287,1065,4467,4751
-shared,direct,48000,1065,1287,4751,4467
-shared,lite,48000,1084,1253,4676,4546

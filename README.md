@@ -1,16 +1,20 @@
 # TOP2 · 边缘计算卸载、结果复用与选择性补算
 
-**最新实验**　[v13 共享查询下的非劣效检验与跨机预置](v13/README.md) · [结果和投稿判断](v13/REPORT.md) · [适配范围](v13/AUDIT.md) · [TMC 双栏稿](v13/paper/manuscript.pdf)
+**最新实验**　[v14 仿真与配对统计](v14/README.md) · [增强机制和结果解读](v14/REPORT.md) · [完整统计](v14/results/statistics.csv) · [双栏论文](v14/paper/manuscript.pdf)
 
-**v12**　[v12 共享查询与有限联合调度](v12/README.md) · [实验结论与投稿判断](v12/REPORT.md) · [论文适配核验](v12/AUDIT.md) · [TMC 双栏稿](v12/paper/manuscript.pdf)
+v8 至 v13 保留仿真、轨迹回放和原程序，撤出真机结果。旧版验证器与旧稿不再具备完整输入。历史提交保留。
 
-**v11**　[经典算法替换与三层对照](v11/README.md) · [结果与算法取舍](v11/REPORT.md)
+**v13**　[仿真记录](v13/REPORT.md) · [代码与设置](v13/README.md)
 
-**v10**　[v10 并发预测与跨主机执行](v10/README.md) · [完整结果和投稿判断](v10/REPORT.md) · [论文算法迁移](v10/ADAPTERS.md) · [TMC 双栏稿](v10/paper/manuscript.pdf)
+**v12**　[仿真记录](v12/REPORT.md) · [代码与设置](v12/README.md)
 
-**v9**　[v9 双向预约与过载准入](v9/README.md) · [结果、算法取舍与投稿判断](v9/REPORT.md) · [TMC 英文双栏初稿](v9/paper/manuscript.pdf) · [连续实机验证](v9/live/README.md) · [DGMA 训练](v9/dgma/README.md)
+**v11**　[仿真记录](v11/REPORT.md) · [代码与设置](v11/README.md)
 
-**v8**　[v8 降低调度开销与九类补充实验](v8/README.md) · [16 条策略结果与 TMC 写作判断](v8/REPORT.md) · [真实压缩与 TCP 回传](v8/live/README.md) · [理论分析](v8/docs/theory.md)
+**v10**　[仿真记录](v10/REPORT.md) · [代码与设置](v10/README.md)
+
+**v9**　[仿真记录](v9/REPORT.md) · [代码与设置](v9/README.md)
+
+**v8**　[仿真记录](v8/REPORT.md) · [代码与设置](v8/README.md)
 
 **v7**　[v7 两篇参考算法与联合卸载公平对比](v7/README.md) · [14 种方法结果](v7/REPORT.md) · [逐场景指标](v7/results/tables/scenarios.csv)
 

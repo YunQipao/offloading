@@ -93,20 +93,6 @@ We report CPU work per offered job, including paid queries. Planning
 cost excludes input generation and most maintenance. We also record
 the 99th percentile of total batch decision time in each stream.
 
-\subsection{Decision criterion}
-The primary comparison fixes Swift and Shared on 40 new local
-seeds. Within each seed we average delivery percentages equally
-across 32 and 120 Mb/s. For seed differences $d_s$, we test
-$H_0:E[d_s]\le-1$ against $H_1:E[d_s]>-1$ in percentage
-points. We chose one additional miss per 100 arrivals as an
-engineering tolerance before the panel. It is not a contractual
-service level. We resample paired seeds 10,000 times and require
-the fifth percentile of the bootstrap means to exceed $-1$.
-The simulation repeats this calculation on 30 seeds with all
-twelve conditions equally weighted. Follow-up panels are
-exploratory, with no multiplicity correction. We do not pool
-seeds across experiments with different durations.
-
 \section{Calendar Experiments}
 \input{tabmain}
 \input{tabsteps}
@@ -143,81 +129,6 @@ from zero to 0.95 changes it from 74.02 to 92.29\%.
 HEFT skips checks and cannot exploit repeated keys. It serves
 as a negative control. The legacy enhancements retain their
 internal decision parameters when the physical query price changes.
-
-\section{Measured Workloads}
-Each worker receives actual 64 KiB input chunks from a corpus
-of 52 log fragments and runs bzip2 at level one. The controller
-checks returned bytes against reference compressions. Seven
-measurements per key give median local costs. A version check
-uses five CRC passes. Identity depends on the immutable version
-index, not the CRC alone. The controller runs a nonpreemptive
-priority queue for checks and uses paced socket transfers.
-Each draw favors sixteen hot keys with probability 0.78. The
-hot set shifts halfway through a stream. Deadlines equal 1.7,
-2.1 or 2.5 times calibrated local work on the ten-worker host.
-
-We include two paper-derived scheduling controls in every
-execution panel. H-rank uses the largest mean compute-plus-return
-rank of a branch to order whole jobs. Z-LPT estimates a virtual
-makespan by list scheduling long blocks first and serves shorter
-estimated jobs first. Both then use earliest delivery and the
-same shared checks and admission. These are order-only projections
-of HEFT and Zhu. The continuous share optimizer, full retention
-cycle and topology-specific placement do not run on these workers.
-We restrict full adapter comparisons to the calendar experiment.
-
-\subsection{Primary local comparison}
-\input{tablocal}\input{tabcostlocal}
-The primary sample contains 64,000 application evaluations in
-20-batch streams, with randomized policy order. Swift saves
-53.9\% of planning time but delivers 0.56 points fewer than
-Shared. Its one-sided lower bound of $-1.91$ fails the specified
-margin. The two-sided interval is $[-2.13,1.10]$. We cannot
-claim noninferiority or superiority. The simulator's success
-does not predict the result of the measured test. In particular,
-the planner can stop at an on-time nominal plan with little
-slack left for controller overhead or service variation.
-\input{follow}
-
-\subsection{Relayed remote execution}
-\input{tabremote}
-\input{tabsustain}\input{tabcostsustain}
-The two hosts did not accept a direct SSH connection from each
-other during the experiment. We retained two persistent SSH
-sessions through a relay. We transmit a compressed catalogue once,
-retain the uncompressed input in remote process memory, and send
-a one-byte index per invocation after setup. Swift-raw instead
-sends 65,536 bytes per invocation. Both pay for the same fresh remote
-computation and return the complete compressed result. The remote
-process stores no answer cache. Logical station transfers remain
-separately rate limited. A common multiplier for remote time starts
-at twelve times nominal local service and tracks observed round
-trips with gain 0.2. The controller uses deadlines of 90, 120
-and 150 ms for both paths.
-
-Eight seeds with 25 batches at each rate give 16,000 application
-evaluations. The independent continuous panel has one 30 s
-arrival stream per policy at 32 Mb/s. It is descriptive. The
-one-time catalogue transfer uses 1,073,298 bytes and takes
-0.41 and 0.44 s in the two panels. Setup precedes timed arrivals.
-With four bytes of framing on both paths, the initial traffic
-cost is recovered after
-$\lceil 1073298/(65536-1)\rceil=17$ remote calls, assuming
-no invalidation. The memory requirement is 3.25 MiB. This
-optimization requires stable inputs and access rights. Fresh
-sensor data cannot be assumed present at the worker.
-\begin{figure}[t]
-\centering\includegraphics[width=\columnwidth]{figures/rpcs.pdf}
-\caption{Fraction of opened compression operations executed
-remotely during continuous service. Hits and joins are excluded.}
-\end{figure}
-In continuous execution, staging raises Swift's remote share
-from 2.34 to 3.80\% and its delivery rate from 43.59 to
-51.79\%. Shared delivers 52.58\% at nearly the same remote
-share. Swift attempts 4.73 plans per batch under overload,
-exceeding Shared's four. Its planning cost rises to 247 versus
-219 microseconds per batch. Staging helps both methods and
-does not establish a scheduling advantage.
 
 \section{Generalization to Build Dependencies}
 \input{tabci}
